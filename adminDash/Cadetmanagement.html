@@ -1,0 +1,3056 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCCAA - Cadet Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="../assets/public/dash.css">
+    <style>
+        :root {
+            --color-primary: #1e3a8a;
+            --color-primary-dark: #1e40af;
+            --color-primary-light: #dbeafe;
+            --color-secondary: #0e4c8a;
+            --color-accent: #dc2626;
+            --color-background: #f8fafc;
+            --color-surface: #ffffff;
+            --color-text-primary: #1f2937;
+            --color-text-secondary: #4b5563;
+            --color-success: #059669;
+            --color-warning: #d97706;
+            --color-error: #dc2626;
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --border-radius: 0.5rem;
+            --transition: all 0.3s ease;
+        }
+
+
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--color-primary);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-secondary);
+            color: white;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .form-input {
+            border: 1px solid #d1d5db;
+            border-radius: var(--border-radius);
+            padding: 0.75rem;
+            transition: var(--transition);
+            width: 100%;
+            font-size: 0.875rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            max-width: 90vw;
+            width: auto;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th {
+            background-color: var(--color-primary-light);
+            color: var(--color-primary);
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        tr:hover {
+            background-color: #f9fafb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-primary {
+            background-color: var(--color-primary-light);
+            color: var(--color-primary);
+        }
+
+        .badge-success {
+            background-color: #dcfce7;
+            color: var(--color-success);
+        }
+
+        .badge-warning {
+            background-color: #fef3c7;
+            color: var(--color-warning);
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--color-primary);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .tab-container {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .tab.active {
+            border-bottom-color: var(--color-primary);
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .profile-header {
+            background: linear-gradient(to right, var(--color-primary), var(--color-secondary));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid white;
+            margin: 0 auto;
+            background-color: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .profile-body {
+            padding: 2rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-item {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: var(--color-text-secondary);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .info-value {
+            font-weight: 500;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95vw;
+                margin: 1rem;
+            }
+
+            .tab-container {
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            padding-left: 2.5rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+
+        .filter-select {
+            min-width: 150px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .action-btn:hover {
+            background-color: #f3f4f6;
+        }
+
+        /* New styles for enhanced forms */
+        .form-section {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .form-section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        .form-section-header i {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-field {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.625rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .form-required::after {
+            content: "*";
+            color: var(--color-error);
+            margin-left: 0.25rem;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        /* Enhanced profile view */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .profile-info-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .profile-info-header {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-info-header i {
+            margin-right: 0.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            margin-bottom: 0.75rem;
+        }
+
+        .info-label {
+            width: 40%;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .info-value {
+            width: 60%;
+            font-weight: 500;
+        }
+
+        /* Photo upload */
+        .photo-upload {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .photo-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 8px;
+            background-color: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .photo-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+        }
+
+        .photo-upload-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        /* Tabs for forms */
+        .form-tabs {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            font-weight: 500;
+            color: var(--color-text-secondary);
+        }
+
+        .form-tab.active {
+            border-bottom-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        .form-tab-content {
+            display: none;
+        }
+
+        .form-tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+
+<div class="min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="h-10 w-10 rounded-full bg-blue-900 flex items-center justify-center text-white mr-3">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h1 class="text-xl font-bold text-blue-900">NCCAA Cadet Management</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="addCadetBtn" class="btn-primary px-4 py-2 rounded-lg flex items-center">
+                    <i class="fas fa-user-plus mr-2"></i> Add Cadet
+                </button>
+
+            </div>
+        </div>
+    </header>
+    <!-- Sidebar Include -->
+    <div id="sidebar-container"></div>
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 ml-0 md:ml-96 transition-all">
+        <!-- Navigation Tabs -->
+        <div class="tab-container">
+            <div class="tab active" data-target="dashboard">Dashboard</div>
+            <div class="tab" data-target="allCadets">All Cadets</div>
+            <div class="tab" data-target="reports">Reports</div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Dashboard</h2>
+                <p class="text-gray-600">Overview of cadet management system</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="dashboard-grid mb-8">
+                <div class="stat-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-gray-500">Total Cadets</p>
+                            <p class="text-2xl font-bold">1,247</p>
+                        </div>
+                        <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-900">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-green-600 mt-2"><i class="fas fa-arrow-up"></i> 12% from last month</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-gray-500">Active Schools</p>
+                            <p class="text-2xl font-bold">42</p>
+                        </div>
+                        <div
+                            class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                            <i class="fas fa-school"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-green-600 mt-2"><i class="fas fa-arrow-up"></i> 3 new this month</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-gray-500">Districts</p>
+                            <p class="text-2xl font-bold">12</p>
+                        </div>
+                        <div
+                            class="h-10 w-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-600 mt-2">Covering Lumbini Province</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm text-gray-500">Recent Activity</p>
+                            <p class="text-2xl font-bold">78</p>
+                        </div>
+                        <div
+                            class="h-10 w-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
+                            <i class="fas fa-history"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-600 mt-2">Actions in last 7 days</p>
+                </div>
+            </div>
+
+            <!-- Charts and Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="lg:col-span-2 bg-white rounded-xl p-6 shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Cadets by District</h3>
+                    <div class="chart-container">
+                        <canvas id="districtChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                    <div class="space-y-3">
+                        <button id="quickAddCadet"
+                            class="w-full flex items-center p-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition">
+                            <i class="fas fa-user-plus mr-3"></i>
+                            <span>Add New Cadet</span>
+                        </button>
+                        <button id="generateReportBtn"
+                            class="w-full flex items-center p-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition">
+                            <i class="fas fa-file-export mr-3"></i>
+                            <span>Generate Report</span>
+                        </button>
+                        <button id="printIdCardsBtn"
+                            class="w-full flex items-center p-3 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition">
+                            <i class="fas fa-print mr-3"></i>
+                            <span>Print ID Cards</span>
+                        </button>
+                        <button id="sendNotificationsBtn"
+                            class="w-full flex items-center p-3 bg-yellow-50 text-yellow-700 rounded-lg hover:bg-yellow-100 transition">
+                            <i class="fas fa-envelope mr-3"></i>
+                            <span>Send Notifications</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Charts -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Cadets by Passout Year</h3>
+                    <div class="chart-container">
+                        <canvas id="passoutChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <h3 class="text-lg font-semibold mb-4">Active vs Inactive Cadets</h3>
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Cadets Table -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                    <h3 class="text-lg font-semibold">Recent Cadets</h3>
+                    <button id="viewAllCadets" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        View All <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table id="recentCadetsTable">
+                        <thead>
+                            <tr>
+                                <th>Cadet No.</th>
+                                <th>Name</th>
+                                <th>Rank</th>
+                                <th>School</th>
+                                <th>District</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- All Cadets Section -->
+        <section id="allCadets" class="section">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">All Cadets</h2>
+                <p class="text-gray-600">Manage all cadets in the system</p>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                <div class="search-container">
+                    <div class="relative flex items-center w-full">
+                        <span class="absolute left-3 text-gray-400 text-lg">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text"
+                            class="form-input search-input pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition w-full bg-gray-50 placeholder-gray-400 text-gray-700 shadow-sm"
+                            placeholder="Search cadets by name, ID, or school...">
+                    </div>
+                </div>
+
+                <!-- Recent cadets filter bar removed as per user request -->
+            </div>
+
+            <!-- Cadets Table -->
+            <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                <div class="table-container">
+                    <table id="cadetsTable">
+                        <thead>
+                            <tr>
+                                <th>Cadet No.</th>
+                                <th>Name</th>
+                                <th>Rank</th>
+                                <th>School</th>
+                                <th>District</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Pagination -->
+                <div class="px-6 py-4 border-t border-gray-100 flex justify-between items-center">
+                    <div class="text-sm text-gray-600">Showing 1 to 10 of 1,247 results</div>
+                    <div class="flex space-x-2">
+                        <button
+                            class="px-3 py-1 rounded border border-gray-300 text-gray-600 hover:bg-gray-50">Previous</button>
+                        <button class="px-3 py-1 rounded border border-blue-500 bg-blue-50 text-blue-600">1</button>
+                        <button
+                            class="px-3 py-1 rounded border border-gray-300 text-gray-600 hover:bg-gray-50">2</button>
+                        <button
+                            class="px-3 py-1 rounded border border-gray-300 text-gray-600 hover:bg-gray-50">3</button>
+                        <button
+                            class="px-3 py-1 rounded border border-gray-300 text-gray-600 hover:bg-gray-50">Next</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="section">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Reports</h2>
+                <p class="text-gray-600">Generate and export reports</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="text-lg font-semibold mb-4">Generate Custom Report</h3>
+
+                <form class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Report Type</label>
+                        <select class="form-input" id="reportType" required>
+                            <option value="">Select Report Type</option>
+                            <option value="Cadet List">Cadet List</option>
+                            <option value="District-wise Summary">District-wise Summary</option>
+                            <option value="School-wise Summary">School-wise Summary</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Export Format</label>
+                        <select class="form-input" id="exportFormat" required>
+                            <option value="">Select Format</option>
+                            <option value="pdf">PDF</option>
+                            <option value="excel">Excel</option>
+                            <option value="csv">CSV</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">District</label>
+                        <select class="form-input filter-select" id="districtReportFilter">
+                            <option value="">Select District</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">School</label>
+                        <select class="form-input filter-select" id="schoolReportFilter">
+                            <option value="">Select School</option>
+                        </select>
+                    </div>
+                    <!-- Populate report section dropdowns dynamically -->
+
+
+                    <div class="md:col-span-2 flex justify-end space-x-3 pt-4">
+                        <button type="reset"
+                            class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                            Clear Filters
+                        </button>
+                        <button id="generateReportSubmitBtn" type="submit" class="btn-primary px-4 py-2 rounded-lg">
+                            <i class="fas fa-download mr-2"></i> Generate Report
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </section>
+
+        <!-- Enhanced Cadet Profile View Modal -->
+        <div id="cadetProfileModal" class="modal hidden">
+            <div class="modal-content w-full max-w-5xl">
+                <div class="p-4 border-b border-gray-200 flex justify-between items-center bg-blue-900 text-white">
+                    <h3 class="text-xl font-semibold">Cadet Profile</h3>
+                    <button class="text-white hover:text-gray-200 close-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="p-6">
+                    <div class="flex flex-col md:flex-row gap-6 mb-6">
+                        <div class="photo-upload">
+                            <div class="photo-preview">
+                                <i class="fas fa-user text-4xl text-gray-400"></i>
+                                <img id="profilePhoto" src="" alt="Profile Photo">
+                            </div>
+                            <div class="photo-upload-actions">
+                                <button type="button" class="btn-primary text-sm px-3 py-1">
+                                    <i class="fas fa-upload mr-1"></i> Upload Photo
+                                </button>
+                                <button type="button" class="btn-secondary text-sm px-3 py-1">
+                                    <i class="fas fa-camera mr-1"></i> Take Photo
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex-1">
+                            <h2 class="text-2xl font-bold" id="profileName">Ramesh Kumar</h2>
+                            <p class="text-gray-600" id="profileCadetNo">NCC-2023-001</p>
+                            <div class="flex items-center mt-2">
+                                <span class="badge badge-primary mr-2" id="profileRank">Cadet</span>
+                                <span class="badge badge-success" id="profileStatus">Active</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 mt-4">
+                                <div>
+                                    <p class="info-label">School</p>
+                                    <p class="info-value" id="profileSchool">Shree Janapriya School</p>
+                                </div>
+                                <div>
+                                    <p class="info-label">District</p>
+                                    <p class="info-value" id="profileDistrict">Palpa</p>
+                                </div>
+                                <div>
+                                    <p class="info-label">Contact</p>
+                                    <p class="info-value" id="profileContact">98XXXXXXXX</p>
+                                </div>
+                                <div>
+                                    <p class="info-label">Passout Year</p>
+                                    <p class="info-value" id="profilePassout">2023</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-grid">
+                        <div class="profile-info-card">
+                            <div class="profile-info-header">
+                                <i class="fas fa-user-circle"></i> Personal Information
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Full Name:</div>
+                                <div class="info-value" id="profileFullName">Ramesh Kumar</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Name in Nepali:</div>
+                                <div class="info-value" id="profileNepaliName">रमेश कुमार</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Gender:</div>
+                                <div class="info-value" id="profileGender">Male</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Date of Birth:</div>
+                                <div class="info-value" id="profileDob">2005-03-15</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Blood Group:</div>
+                                <div class="info-value" id="profileBloodGroup">O+</div>
+                            </div>
+                        </div>
+
+                        <div class="profile-info-card">
+                            <div class="profile-info-header">
+                                <i class="fas fa-address-card"></i> Contact Information
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Address:</div>
+                                <div class="info-value" id="profileAddress">Tansen, Palpa</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Phone:</div>
+                                <div class="info-value" id="profilePhone">98XXXXXXXX</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Email:</div>
+                                <div class="info-value" id="profileEmail">ramesh@example.com</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Emergency Contact:</div>
+                                <div class="info-value" id="profileEmergencyContact">98XXXXXXXX</div>
+                            </div>
+                        </div>
+
+                        <div class="profile-info-card">
+                            <div class="profile-info-header">
+                                <i class="fas fa-graduation-cap"></i> Education Information
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">School:</div>
+                                <div class="info-value" id="profileSchoolFull">Shree Janapriya School</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">District:</div>
+                                <div class="info-value" id="profileDistrictFull">Palpa</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">NCC Batch:</div>
+                                <div class="info-value" id="profileBatch">Batch 2022-2023</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Passout Year:</div>
+                                <div class="info-value" id="profilePassoutYear">2023</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Class/Grade:</div>
+                                <div class="info-value" id="profileGrade">10</div>
+                            </div>
+                        </div>
+
+                        <div class="profile-info-card">
+                            <div class="profile-info-header">
+                                <i class="fas fa-user-friends"></i> Guardian Information
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Guardian Name:</div>
+                                <div class="info-value" id="profileGuardianName">Hari Kumar</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Relation:</div>
+                                <div class="info-value" id="profileGuardianRelation">Father</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Contact:</div>
+                                <div class="info-value" id="profileGuardianContact">98XXXXXXXX</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Occupation:</div>
+                                <div class="info-value" id="profileGuardianOccupation">Farmer</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Address:</div>
+                                <div class="info-value" id="profileGuardianAddress">Tansen, Palpa</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button
+                            class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 close-modal">
+                            Close
+                        </button>
+                        <button class="btn-primary px-4 py-2 rounded-lg edit-cadet" data-id="1">
+                            <i class="fas fa-edit mr-2"></i> Edit Profile
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Add/Edit Cadet Modal -->
+        <div id="addCadetModal" class="modal hidden">
+            <div class="modal-content w-full max-w-5xl">
+                <div class="p-4 border-b border-gray-200 flex justify-between items-center bg-blue-900 text-white">
+                    <h3 class="text-xl font-semibold">Add New Cadet</h3>
+                    <button class="text-white hover:text-gray-200 close-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <form id="cadetForm" class="p-6 space-y-6">
+                    <div class="form-tabs">
+                        <div class="form-tab active" data-tab="personal">Personal Details</div>
+                        <div class="form-tab" data-tab="education">Education Details</div>
+                        <div class="form-tab" data-tab="guardian">Guardian Details</div>
+                        <div class="form-tab" data-tab="medical">Medical Information</div>
+                    </div>
+
+                    <!-- Personal Details Tab -->
+                    <div class="form-tab-content active" id="personal-tab">
+                        <div class="form-section">
+                            <div class="form-section-header">
+                                <i class="fas fa-user-circle"></i> Basic Information
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label class="form-label form-required">Cadet Number</label>
+                                    <input type="text" class="form-input" name="cadetNumber"
+                                        placeholder="Enter cadet number" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label form-required">Full Name</label>
+                                    <input type="text" class="form-input" name="fullName" placeholder="Enter full name"
+                                        required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Name in Nepali</label>
+                                    <input type="text" class="form-input" name="nepaliName" placeholder="नेपालीमा नाम">
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label form-required">Rank</label>
+                                    <select class="form-select" name="rank" required>
+                                        <option value="">Select Rank</option>
+                                        <option value="Cadet">Cadet</option>
+                                        <option value="Lance Corporal">Lance Corporal</option>
+                                        <option value="Corporal">Corporal</option>
+                                        <option value="Sergeant">Sergeant</option>
+                                        <option value="Staff Sergeant">Staff Sergeant</option>
+                                        <option value="PJUO">PJUO</option>
+                                        <option value="CJUO">CJUO</option>
+                                        <option value="SUO">SUO</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label form-required">Status</label>
+                                    <select class="form-select" name="status" required>
+                                        <option value="">Select Status</option>
+                                        <option value="ACTIVE">Active</option>
+                                        <option value="INACTIVE">Inactive</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label form-required">Gender</label>
+                                    <select class="form-select" name="gender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label form-required">Date of Birth</label>
+                                    <input type="date" class="form-input" name="dateOfBirth" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Blood Group</label>
+                                    <select class="form-select" name="bloodGroup">
+                                        <option value="">Select Blood Group</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <div class="form-section-header">
+                                <i class="fas fa-address-card"></i> Contact Information
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label class="form-label form-required">Contact Number</label>
+                                    <input type="tel" class="form-input" name="contactNumber" placeholder="98XXXXXXXX"
+                                        required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="email" class="form-input" name="email" placeholder="cadet@example.com">
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label form-required">Address</label>
+                                    <input type="text" class="form-input" name="address" placeholder="Full address"
+                                        required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Emergency Contact</label>
+                                    <input type="tel" class="form-input" name="emergencyContact"
+                                        placeholder="98XXXXXXXX">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Education Details Tab -->
+                    <div class="form-tab-content" id="education-tab">
+                        <div class="form-section">
+                            <div class="form-section-header">
+                                <i class="fas fa-graduation-cap"></i> Education Details
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label class="form-label form-required">District</label>
+                                    <select class="form-input filter-select" name="districtId" id="districtFilter"
+                                        required>
+                                        <option value="">Select District</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label form-required">School</label>
+                                    <select class="form-input filter-select" name="schoolId" id="schoolFilter" required>
+                                        <option value="">Select School</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">NCC Batch</label>
+                                    <select class="form-select" name="batch">
+                                        <option value="">Select Batch</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Passout Year</label>
+                                    <select class="form-select" name="passoutYear">
+                                        <option value="">Select Year</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Class/Grade</label>
+                                    <input type="text" class="form-input" name="grade" placeholder="Enter class/grade">
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Roll Number</label>
+                                    <input type="text" class="form-input" name="rollNumber"
+                                        placeholder="Enter roll number">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Guardian Details Tab -->
+                    <div class="form-tab-content" id="guardian-tab">
+                        <div class="form-section">
+                            <div class="form-section-header">
+                                <i class="fas fa-user-friends"></i> Guardian Details
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label class="form-label">Guardian Name</label>
+                                    <input type="text" class="form-input" name="guardianName" placeholder="Full name">
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Guardian Contact</label>
+                                    <input type="tel" class="form-input" name="guardianContact"
+                                        placeholder="98XXXXXXXX">
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Relation</label>
+                                    <select class="form-select" name="guardianRelation">
+                                        <option value="">Select Relation</option>
+                                        <option value="Father">Father</option>
+                                        <option value="Mother">Mother</option>
+                                        <option value="Guardian">Guardian</option>
+                                        <option value="Sibling">Sibling</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Occupation</label>
+                                    <input type="text" class="form-input" name="guardianOccupation"
+                                        placeholder="Enter occupation">
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Guardian Address</label>
+                                    <input type="text" class="form-input" name="guardianAddress"
+                                        placeholder="Enter address">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Medical Information Tab -->
+                    <div class="form-tab-content" id="medical-tab">
+                        <div class="form-section">
+                            <div class="form-section-header">
+                                <i class="fas fa-heartbeat"></i> Medical Information
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label class="form-label">Allergies</label>
+                                    <input type="text" class="form-input" name="allergies"
+                                        placeholder="List any allergies">
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Medical Conditions</label>
+                                    <input type="text" class="form-input" name="medicalConditions"
+                                        placeholder="List any medical conditions">
+                                </div>
+                                <div class="form-field">
+                                    <label class="form-label">Emergency Medical Notes</label>
+                                    <textarea class="form-textarea" name="emergencyMedicalNotes"
+                                        placeholder="Important medical information"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button"
+                            class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 close-modal">
+                            Cancel
+                        </button>
+                        <button type="button" class="btn-secondary px-4 py-2 rounded-lg" id="saveDraftBtn">
+                            Save Draft
+                        </button>
+                        <button type="submit" class="btn-primary px-4 py-2 rounded-lg">
+                            Register Cadet
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
+        <!-- Generate Report Modal -->
+        <div id="generateReportModal" class="modal hidden">
+            <div class="modal-content w-full max-w-2xl">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-xl font-semibold">Generate Report</h3>
+                    <button class="text-gray-500 hover:text-gray-700 close-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <form class="p-6 space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Report Type *</label>
+                        <select class="form-input" id="reportType" required>
+                            <option value="">Select Report Type</option>
+                            <option value="Cadet List">Cadet List</option>
+                            <option value="District-wise Summary">District-wise Summary</option>
+                            <option value="School-wise Summary">School-wise Summary</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Export Format *</label>
+                        <select class="form-input w-full" required>
+                            <option value="">Select Format</option>
+                            <option value="pdf">PDF</option>
+                            <option value="excel">Excel</option>
+                            <option value="csv">CSV</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">District</label>
+                            <select class="form-input w-full">
+                                <option value="">All Districts</option>
+                                <option value="Palpa">Palpa</option>
+                                <option value="Rupandehi">Rupandehi</option>
+                                <!-- More options -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">School</label>
+                            <select class="form-input w-full">
+                                <option value="">All Schools</option>
+                                <option value="1">Shree Janapriya School</option>
+                                <option value="2">Gorkha Secondary School</option>
+                                <!-- More options -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Rank</label>
+                            <select class="form-input w-full">
+                                <option value="">All Ranks</option>
+                                <option value="Cadet">Cadet</option>
+                                <option value="Lance Corporal">Lance Corporal</option>
+                                <!-- More options -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Passout Year</label>
+                            <select class="form-input w-full">
+                                <option value="">All Years</option>
+                                <option value="2023">2023</option>
+                                <option value="2024">2024</option>
+                                <!-- More options -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end space-x-3 pt-4">
+                        <button type="button"
+                            class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 close-modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn-primary px-4 py-2 rounded-lg">
+                            Generate Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Print ID Cards Modal -->
+        <div id="printIdCardsModal" class="modal hidden">
+            <div class="modal-content w-full max-w-2xl">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-xl font-semibold">Print ID Cards</h3>
+                    <button class="text-gray-500 hover:text-gray-700 close-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <form class="p-6 space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Select Cadets</label>
+                        <select class="form-input w-full" multiple size="5">
+                            <option value="all">Select All Cadets</option>
+                            <option value="NCC-2023-001">NCC-2023-001 - Ramesh Kumar</option>
+                            <option value="NCC-2023-002">NCC-2023-002 - Sita Sharma</option>
+                            <option value="NCC-2023-003">NCC-2023-003 - Hari Bahadur</option>
+                            <!-- More options -->
+                        </select>
+                        <p class="text-xs text-gray-500 mt-1">Hold Ctrl/Cmd to select multiple</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Filter By</label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <select class="form-input">
+                                <option value="">All Districts</option>
+                                <option value="Palpa">Palpa</option>
+                                <option value="Rupandehi">Rupandehi</option>
+                                <!-- More options -->
+                            </select>
+
+                            <select class="form-input">
+                                <option value="">All Schools</option>
+                                <option value="1">Shree Janapriya School</option>
+                                <option value="2">Gorkha Secondary School</option>
+                                <!-- More options -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center">
+                        <input type="checkbox" id="includePhoto" class="mr-2">
+                        <label for="includePhoto" class="text-sm text-gray-700">Include photos (if available)</label>
+                    </div>
+
+                    <div class="flex justify-end space-x-3 pt-4">
+                        <button type="button"
+                            class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 close-modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn-primary px-4 py-2 rounded-lg">
+                            <i class="fas fa-print mr-2"></i> Print ID Cards
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Send Notifications Modal -->
+        <div id="sendNotificationsModal" class="modal hidden">
+            <div class="modal-content w-full max-w-2xl">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                    <h3 class="text-xl font-semibold">Send Notifications</h3>
+                    <button class="text-gray-500 hover:text-gray-700 close-modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <form class="p-6 space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Recipients</label>
+                        <select class="form-input w-full" id="recipientSelect">
+                            <option value="all">All Cadets</option>
+                            <option value="district">By District</option>
+                            <option value="school">By School</option>
+                            <option value="rank">By Rank</option>
+                            <option value="custom">Custom Selection</option>
+                        </select>
+                    </div>
+
+                    <div class="recipient-filters hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <select class="form-input">
+                                <option value="">Select District</option>
+                                <option value="Palpa">Palpa</option>
+                                <option value="Rupandehi">Rupandehi</option>
+                                <!-- More options -->
+                            </select>
+
+                            <select class="form-input">
+                                <option value="">Select School</option>
+                                <option value="1">Shree Janapriya School</option>
+                                <option value="2">Gorkha Secondary School</option>
+                                <!-- More options -->
+                            </select>
+
+                            <select class="form-input">
+                                <option value="">Select Rank</option>
+                                <option value="Cadet">Cadet</option>
+                                <option value="Lance Corporal">Lance Corporal</option>
+                                <!-- More options -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Notification Subject *</label>
+                        <input type="text" class="form-input w-full" placeholder="Enter subject" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Message *</label>
+                        <textarea class="form-input w-full" rows="5" placeholder="Type your message here..."
+                            required></textarea>
+                    </div>
+
+                    <div class="flex items-center">
+                        <input type="checkbox" id="sendSms" class="mr-2">
+                        <label for="sendSms" class="text-sm text-gray-700">Also send as SMS</label>
+                    </div>
+
+                    <div class="flex justify-end space-x-3 pt-4">
+                        <button type="button"
+                            class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 close-modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn-primary px-4 py-2 rounded-lg">
+                            <i class="fas fa-paper-plane mr-2"></i> Send Notification
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize charts
+            const districtCtx = document.getElementById('districtChart').getContext('2d');
+            new Chart(districtCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Palpa', 'Rupandehi', 'Arghakhanchi', 'Kapilvastu', 'Gulmi', 'Dang', 'Pyuthan', 'Rolpa', 'Banke', 'Bardiya', 'Navalparasi', 'Tanahu'],
+                    datasets: [{
+                        label: 'Number of Cadets',
+                        data: [120, 98, 75, 64, 52, 48, 42, 38, 35, 32, 28, 25],
+                        backgroundColor: 'rgba(30, 58, 138, 0.1)',
+                        borderColor: '#1e3a8a',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointBackgroundColor: '#1e3a8a',
+                        pointRadius: 4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Passout Year Chart
+            const passoutCtx = document.getElementById('passoutChart').getContext('2d');
+            new Chart(passoutCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['2019', '2020', '2021', '2022', '2023', '2024'],
+                    datasets: [{
+                        label: 'Cadets',
+                        data: [85, 92, 178, 245, 312, 335],
+                        backgroundColor: [
+                            'rgba(30, 58, 138, 0.7)',
+                            'rgba(30, 58, 138, 0.7)',
+                            'rgba(30, 58, 138, 0.7)',
+                            'rgba(30, 58, 138, 0.7)',
+                            'rgba(30, 58, 138, 0.7)',
+                            'rgba(30, 58, 138, 0.7)'
+                        ],
+                        borderColor: '#1e3a8a',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Status Chart
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active', 'Inactive'],
+                    datasets: [{
+                        data: [987, 260],
+                        backgroundColor: [
+                            'rgba(5, 150, 105, 0.7)',
+                            'rgba(217, 119, 6, 0.7)'
+                        ],
+                        borderColor: [
+                            '#059669',
+                            '#d97706'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Modal handling
+            const modals = document.querySelectorAll('.modal');
+            const tabs = document.querySelectorAll('.tab');
+            const sections = document.querySelectorAll('.section');
+
+            // Tab navigation
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-target');
+
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    // Show corresponding section
+                    sections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === target) {
+                            section.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+
+            // Open modal function - remove the 'hidden' helper so CSS .modal.active can take effect
+            function openModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('active');
+                    document.body.style
+                }
+            }
+
+            // Close modal function - hide the modal again by adding back the 'hidden' class
+            function closeModals() {
+                modals.forEach(modal => {
+                    modal.classList.remove('active');
+                    modal.classList.add('hidden');
+                });
+                document.body.style.overflow = 'auto';
+            }
+
+            // Open modal buttons (guarded attachments to avoid errors when elements are missing)
+            const _addListener = (id, fn) => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('click', fn);
+            };
+
+            _addListener('addCadetBtn', () => openModal('addCadetModal'));
+            _addListener('quickAddCadet', () => openModal('addCadetModal'));
+            _addListener('generateReportBtn', () => {
+                // Switch to Reports tab/section
+                const tabs = document.querySelectorAll('.tab');
+                const sections = document.querySelectorAll('.section');
+                tabs.forEach(tab => tab.classList.remove('active'));
+                const reportsTab = document.querySelector('[data-target="reports"]');
+                if (reportsTab) reportsTab.classList.add('active');
+                sections.forEach(section => {
+                    if (section.id === 'reports') {
+                        section.classList.add('active');
+                    } else {
+                        section.classList.remove('active');
+                    }
+                });
+            });
+            _addListener('printIdCardsBtn', () => openModal('printIdCardsModal'));
+            _addListener('sendNotificationsBtn', () => openModal('sendNotificationsModal'));
+            _addListener('viewAllCadets', () => {
+                // Switch to All Cadets tab
+                tabs.forEach(tab => tab.classList.remove('active'));
+                const allTab = document.querySelector('[data-target="allCadets"]');
+                if (allTab) allTab.classList.add('active');
+
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                    if (section.id === 'allCadets') {
+                        section.classList.add('active');
+                    }
+                });
+            });
+
+            // View cadet profile
+            document.querySelectorAll('.view-cadet').forEach(btn => {
+                btn.addEventListener('click', () => openModal('cadetProfileModal'));
+            });
+
+            // Edit cadet
+            document.querySelectorAll('.edit-cadet').forEach(btn => {
+                btn.addEventListener('click', () => openModal('addCadetModal'));
+            });
+
+            // Close modal buttons
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', closeModals);
+            });
+
+            // Close modal when clicking outside
+            window.addEventListener('click', function (event) {
+                if (event.target.classList.contains('modal')) {
+                    closeModals();
+                }
+            });
+
+            // Recipient selection logic
+            const recipientSelect = document.getElementById('recipientSelect');
+            const recipientFilters = document.querySelector('.recipient-filters');
+
+            if (recipientSelect && recipientFilters) {
+                recipientSelect.addEventListener('change', function () {
+                    if (this.value === 'all') {
+                        recipientFilters.classList.add('hidden');
+                    } else {
+                        recipientFilters.classList.remove('hidden');
+                    }
+                });
+            }
+
+            // Form tabs functionality
+            const formTabs = document.querySelectorAll('.form-tab');
+            const formTabContents = document.querySelectorAll('.form-tab-content');
+
+            formTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+
+                    // Update active tab
+                    formTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    // Show corresponding tab content
+                    formTabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${tabId}-tab`) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            // Photo upload functionality
+            const photoUploadBtn = document.querySelector('.photo-upload-actions .btn-primary');
+            const photoPreview = document.querySelector('.photo-preview');
+            const profilePhoto = document.getElementById('profilePhoto');
+
+            if (photoUploadBtn) {
+                photoUploadBtn.addEventListener('click', function () {
+                    // Simulate file input click
+                    const fileInput = document.createElement('input');
+                    fileInput.type = 'file';
+                    fileInput.accept = 'image/*';
+                    fileInput.onchange = function (e) {
+                        const file = e.target.files[0];
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = function (event) {
+                                profilePhoto.src = event.target.result;
+                                profilePhoto.style.display = 'block';
+                                photoPreview.querySelector('i').style.display = 'none';
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    };
+                    fileInput.click();
+                });
+            }
+
+
+
+            // Function to populate profile view
+            function populateProfileView(data) {
+                document.getElementById('profileName').textContent = data.fullName;
+                document.getElementById('profileCadetNo').textContent = data.cadetNo;
+                document.getElementById('profileRank').textContent = data.rank;
+                document.getElementById('profileStatus').textContent = data.status;
+                document.getElementById('profileSchool').textContent = data.school;
+                document.getElementById('profileDistrict').textContent = data.district;
+                document.getElementById('profileContact').textContent = data.contact;
+                document.getElementById('profilePassout').textContent = data.passoutYear;
+
+                document.getElementById('profileFullName').textContent = data.fullName;
+                document.getElementById('profileNepaliName').textContent = data.nepaliName;
+                document.getElementById('profileGender').textContent = data.gender;
+                document.getElementById('profileDob').textContent = data.dob;
+                document.getElementById('profileBloodGroup').textContent = data.bloodGroup;
+
+                document.getElementById('profileAddress').textContent = data.address;
+                document.getElementById('profilePhone').textContent = data.phone;
+                document.getElementById('profileEmail').textContent = data.email;
+                document.getElementById('profileEmergencyContact').textContent = data.emergencyContact;
+
+                document.getElementById('profileSchoolFull').textContent = data.school;
+                document.getElementById('profileDistrictFull').textContent = data.district;
+                document.getElementById('profileBatch').textContent = data.batch;
+                document.getElementById('profilePassoutYear').textContent = data.passoutYear;
+                document.getElementById('profileGrade').textContent = data.grade;
+
+                document.getElementById('profileGuardianName').textContent = data.guardianName;
+                document.getElementById('profileGuardianRelation').textContent = data.guardianRelation;
+                document.getElementById('profileGuardianContact').textContent = data.guardianContact;
+                document.getElementById('profileGuardianOccupation').textContent = data.guardianOccupation;
+                document.getElementById('profileGuardianAddress').textContent = data.guardianAddress;
+            }
+
+            // When viewing a cadet profile, populate with data
+            document.querySelectorAll('.view-cadet').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    openModal('cadetProfileModal');
+                    populateProfileView(sampleCadetData);
+                });
+            });
+
+            // Save draft functionality
+            const saveDraftBtn = document.getElementById('saveDraftBtn');
+            if (saveDraftBtn) {
+                saveDraftBtn.addEventListener('click', function () {
+                    // Here you would implement save as draft functionality
+                    alert('Draft saved successfully!');
+                });
+            }
+
+            // Form submission
+            const addCadetForm = document.querySelector('#addCadetModal form');
+            if (addCadetForm) {
+                addCadetForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    // Here you would handle form submission
+                    alert('Cadet registered successfully!');
+                    closeModals();
+                });
+            }
+        });
+
+
+        const API_BASE_URL = 'http://localhost:8081/api';
+
+        // API Service
+        class ApiService {
+            // Create a new cadet
+            static async createCadet(cadetData) {
+                const response = await fetch(`${API_BASE_URL}/cadets`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(cadetData),
+                });
+                if (!response.ok) {
+                    let errorMsg = 'Failed to create cadet';
+                    try {
+                        const error = await response.json();
+                        // Try to show full validation error details if present
+                        if (error.errors) {
+                            errorMsg = Object.values(error.errors).join('\n');
+                        } else if (error.message) {
+                            errorMsg = error.message;
+                        } else {
+                            errorMsg = JSON.stringify(error);
+                        }
+                    } catch (e) {
+                        errorMsg = errorMsg + ' (no details)';
+                    }
+                    throw new Error(errorMsg);
+                }
+                return response.json();
+            }
+            // Get cadets by status (for dashboard charts)
+            static async getCadetsByStatus(status) {
+                const response = await fetch(`${API_BASE_URL}/cadets?status=${encodeURIComponent(status)}`);
+                if (!response.ok) throw new Error('Failed to fetch cadets by status');
+                return response.json();
+            }
+            // Get schools by district
+            static async getSchoolsByDistrict(districtId) {
+                const response = await fetch(`${API_BASE_URL}/schools/district/${districtId}`);
+                if (!response.ok) throw new Error('Failed to fetch schools by district');
+                return response.json();
+            }
+
+            // Get batches by school
+            static async getSchoolBatches(schoolId) {
+                // You may need to adjust the endpoint if your backend is different
+                const response = await fetch(`${API_BASE_URL}/schools/${schoolId}/batches`);
+                if (!response.ok) throw new Error('Failed to fetch batches for school');
+                return response.json();
+            }
+            // Get all districts
+            static async getDistricts() {
+                const response = await fetch(`${API_BASE_URL}/districts`);
+                if (!response.ok) throw new Error('Failed to fetch districts');
+                return response.json();
+            }
+            // Search cadets by keyword
+            static async searchCadets(query, page = 0, size = 10) {
+                const response = await fetch(`${API_BASE_URL}/cadets/search?query=${encodeURIComponent(query)}&page=${page}&size=${size}`);
+                if (!response.ok) throw new Error('Failed to search cadets');
+                return response.json();
+            }
+            // Get all cadets for a district (for dashboard charts)
+            static async getCadetsByDistrict(districtId) {
+                const response = await fetch(`${API_BASE_URL}/cadets/district/${districtId}/all`);
+                if (!response.ok) throw new Error('Failed to fetch cadets by district');
+                return response.json();
+            }
+            // Get school statistics for dashboard
+            static async getSchoolStats() {
+                const response = await fetch(`${API_BASE_URL}/schools/stats`);
+                if (!response.ok) throw new Error('Failed to fetch school stats');
+                return response.json();
+            }
+            // Get paginated list of cadets
+            static async getCadets(page = 0, size = 10, filters = {}, sortBy = 'id', sortDir = 'asc') {
+                let url = `${API_BASE_URL}/cadets?page=${page}&size=${size}&sort=${sortBy},${sortDir}`;
+                // Add filters to URL if needed
+                Object.keys(filters).forEach(key => {
+                    if (filters[key]) url += `&${key}=${encodeURIComponent(filters[key])}`;
+                });
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Failed to fetch cadets');
+                return response.json();
+            }
+
+            // Get total cadets count
+            static async getTotalCadetsCount() {
+                const response = await fetch(`${API_BASE_URL}/cadets/count`);
+                if (!response.ok) throw new Error('Failed to fetch cadets count');
+                return response.json();
+            }
+            // Districts API
+            static async updateCharts() {
+                try {
+                    // Get cadets by district for the chart
+                    const districts = await ApiService.getDistricts();
+                    const districtCounts = {};
+                    for (const district of districts) {
+                        const cadets = await ApiService.getCadetsByDistrict(district.id);
+                        districtCounts[district.name] = cadets.length;
+                    }
+                    // Update district chart
+                    const districtChart = Chart.getChart('districtChart');
+                    if (districtChart) {
+                        districtChart.data.labels = Object.keys(districtCounts);
+                        districtChart.data.datasets[0].data = Object.values(districtCounts);
+                        districtChart.update();
+                    }
+                    // Status chart: skip dynamic update (API not available)
+                } catch (error) {
+                    console.error('Error updating charts:', error);
+                }
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Failed to create cadet');
+                }
+
+                return response.json();
+            }
+
+            static async updateCadet(id, cadetData) {
+                const response = await fetch(`${API_BASE_URL}/cadets/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(cadetData),
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.message || 'Failed to update cadet');
+                }
+
+                return response.json();
+            }
+
+            static async getCadet(id) {
+                const response = await fetch(`${API_BASE_URL}/cadets/${id}`);
+                return response.json();
+            }
+        }
+
+        // Form Population Service
+        class FormPopulationService {
+            static async populateDistrictDropdown() {
+                try {
+                    const districts = await ApiService.getDistricts();
+                    // For filter
+                    const filterSelect = document.getElementById('districtFilter');
+                    if (filterSelect) {
+                        filterSelect.innerHTML = '<option value="">All Districts</option>';
+                        districts.forEach(d => {
+                            filterSelect.innerHTML += `<option value="${d.id}">${d.name}</option>`;
+                        });
+                    }
+                    // For form
+                    const formSelect = document.querySelector('#cadetForm select[name="districtId"]');
+                    if (formSelect) {
+                        formSelect.innerHTML = '<option value="">Select District</option>';
+                        districts.forEach(d => {
+                            formSelect.innerHTML += `<option value="${d.id}">${d.name}</option>`;
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error populating districts:', error);
+                }
+            }
+
+            static async populateSchoolDropdown(districtId) {
+                try {
+                    if (!districtId) return;
+                    const schools = await ApiService.getSchoolsByDistrict(districtId);
+                    // For filter
+                    const filterSelect = document.getElementById('schoolFilter');
+                    if (filterSelect) {
+                        filterSelect.innerHTML = '<option value="">Select School</option>';
+                        schools.forEach(s => {
+                            filterSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+                        });
+                    }
+                    // For form
+                    const formSelect = document.querySelector('#cadetForm select[name="schoolId"]');
+                    if (formSelect) {
+                        formSelect.innerHTML = '<option value="">Select School</option>';
+                        schools.forEach(s => {
+                            formSelect.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error populating schools:', error);
+                }
+            }
+
+            static async populateBatchDropdown(schoolId) {
+                try {
+                    if (!schoolId) return;
+                    const batches = await ApiService.getSchoolBatches(schoolId);
+                    // For form
+                    const formSelect = document.querySelector('#cadetForm select[name="batch"]');
+                    if (formSelect) {
+                        formSelect.innerHTML = '<option value="">Select Batch</option>';
+                        batches.forEach(b => {
+                            // Support both string and object batch
+                            const batchVal = b.nccBatch || b;
+                            formSelect.innerHTML += `<option value="${batchVal}">${batchVal}</option>`;
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error populating batches:', error);
+                }
+            }
+
+            static populatePassoutYearDropdown() {
+                const passoutYearSelect = document.querySelector('#cadetForm select[name="passoutYear"]');
+                if (!passoutYearSelect) return;
+                const currentYear = new Date().getFullYear();
+                passoutYearSelect.innerHTML = '<option value="">Select Year</option>';
+                for (let year = currentYear; year <= currentYear + 5; year++) {
+                    passoutYearSelect.innerHTML += `<option value="${year}">${year}</option>`;
+                }
+            }
+        }
+
+        // Form Handling
+        class CadetFormHandler {
+            static init() {
+                // Initialize form populations
+                FormPopulationService.populateDistrictDropdown();
+                FormPopulationService.populatePassoutYearDropdown();
+
+                // Set up event listeners for filter dropdowns
+                const districtFilter = document.getElementById('districtFilter');
+                if (districtFilter) {
+                    districtFilter.addEventListener('change', async (e) => {
+                        await FormPopulationService.populateSchoolDropdown(e.target.value);
+                    });
+                }
+                const schoolFilter = document.getElementById('schoolFilter');
+                if (schoolFilter) {
+                    schoolFilter.addEventListener('change', async (e) => {
+                        await FormPopulationService.populateBatchDropdown(e.target.value);
+                    });
+                }
+
+                // Set up event listeners for form dropdowns
+                const formDistrict = document.querySelector('#cadetForm select[name="districtId"]');
+                if (formDistrict) {
+                    formDistrict.addEventListener('change', async (e) => {
+                        const districtId = e.target.value;
+                        await FormPopulationService.populateSchoolDropdown(districtId);
+                        // Clear batch and passout year dropdowns when district changes
+                        const batchSelect = document.querySelector('#cadetForm select[name="batch"]');
+                        if (batchSelect) batchSelect.innerHTML = '<option value="">Select Batch</option>';
+                        const passoutYearSelect = document.querySelector('#cadetForm select[name="passoutYear"]');
+                        if (passoutYearSelect) passoutYearSelect.innerHTML = '<option value="">Select Year</option>';
+                    });
+                }
+                const formSchool = document.querySelector('#cadetForm select[name="schoolId"]');
+                if (formSchool) {
+                    formSchool.addEventListener('change', async (e) => {
+                        const schoolId = e.target.value;
+                        await FormPopulationService.populateBatchDropdown(schoolId);
+                        FormPopulationService.populatePassoutYearDropdown();
+                    });
+                }
+
+                // Form submission handler
+                document.getElementById('cadetForm').addEventListener('submit', CadetFormHandler.handleSubmit);
+
+                // Form tab switching
+                document.querySelectorAll('.form-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        const tabName = e.target.getAttribute('data-tab');
+                        CadetFormHandler.switchTab(tabName);
+                    });
+                });
+            }
+
+            static switchTab(tabName) {
+                // Update active tab
+                document.querySelectorAll('.form-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                document.querySelector(`.form-tab[data-tab="${tabName}"]`).classList.add('active');
+
+                // Show corresponding tab content
+                document.querySelectorAll('.form-tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`${tabName}-tab`).classList.add('active');
+            }
+
+            static async handleSubmit(e) {
+                e.preventDefault();
+
+                const formData = new FormData(e.target);
+                const cadetData = {
+                    cadetNumber: formData.get('cadetNumber'),
+                    fullName: formData.get('fullName'),
+                    nepaliName: formData.get('nepaliName'),
+                    rank: formData.get('rank'),
+                    status: formData.get('status'),
+                    gender: formData.get('gender'),
+                    dateOfBirth: formData.get('dateOfBirth'),
+                    bloodGroup: formData.get('bloodGroup'),
+                    contactNumber: formData.get('contactNumber'),
+                    email: formData.get('email'),
+                    address: formData.get('address'),
+                    emergencyContact: formData.get('emergencyContact'),
+                    schoolId: parseInt(formData.get('schoolId')),
+                    districtId: parseInt(formData.get('districtId')),
+                    batch: formData.get('batch'),
+                    passoutYear: formData.get('passoutYear') ? parseInt(formData.get('passoutYear')) : null,
+                    grade: formData.get('grade'),
+                    rollNumber: formData.get('rollNumber'),
+                    guardianName: formData.get('guardianName'),
+                    guardianRelation: formData.get('guardianRelation'),
+                    guardianContact: formData.get('guardianContact'),
+                    guardianOccupation: formData.get('guardianOccupation'),
+                    guardianAddress: formData.get('guardianAddress'),
+                    allergies: formData.get('allergies'),
+                    medicalConditions: formData.get('medicalConditions'),
+                    emergencyMedicalNotes: formData.get('emergencyMedicalNotes')
+                };
+
+                try {
+                    // Remove null or empty values
+                    Object.keys(cadetData).forEach(key => {
+                        if (cadetData[key] === null || cadetData[key] === '') {
+                            delete cadetData[key];
+                        }
+                    });
+
+                    await ApiService.createCadet(cadetData);
+                    alert('Cadet created successfully!');
+                    CadetFormHandler.resetForm();
+                    closeModals();
+
+                    // Refresh cadets list if we're on the All Cadets page
+                    if (window.cadetsList && typeof window.cadetsList.loadCadets === 'function') {
+                        window.cadetsList.loadCadets();
+                    }
+                } catch (error) {
+                    console.error('Error creating cadet:', error);
+                    alert(`Error creating cadet: ${error.message}`);
+                }
+            }
+
+            static resetForm() {
+                document.getElementById('cadetForm').reset();
+            }
+
+            static async loadCadetData(cadetId) {
+                try {
+                    const cadet = await ApiService.getCadet(cadetId);
+                    CadetFormHandler.populateForm(cadet);
+                } catch (error) {
+                    console.error('Error loading cadet data:', error);
+                    alert('Error loading cadet data');
+                }
+            }
+
+            static populateForm(cadetData) {
+                // Populate form fields with cadet data
+                Object.keys(cadetData).forEach(key => {
+                    const input = document.querySelector(`[name="${key}"]`);
+                    if (input && cadetData[key] !== null) {
+                        input.value = cadetData[key];
+                    }
+                });
+
+                // Special handling for dropdowns that need to be populated first
+                if (cadetData.districtId) {
+                    FormPopulationService.populateSchoolDropdown(cadetData.districtId).then(() => {
+                        if (cadetData.schoolId) {
+                            document.querySelector('select[name="schoolId"]').value = cadetData.schoolId;
+                            FormPopulationService.populateBatchDropdown(cadetData.schoolId).then(() => {
+                                if (cadetData.batch) {
+                                    document.querySelector('select[name="batch"]').value = cadetData.batch;
+                                }
+                            });
+                        }
+                    });
+                }
+            }
+        }
+
+        // Modal handling functions
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.classList.remove('active');
+                modal.classList.add('hidden');
+            });
+            document.body.style.overflow = 'auto';
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize cadet form
+            CadetFormHandler.init();
+
+            // Set up modal event listeners
+            document.getElementById('addCadetBtn').addEventListener('click', () => {
+                openModal('addCadetModal');
+            });
+
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', closeModals);
+            });
+
+            // Close modal when clicking outside
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        closeModals();
+                    }
+                });
+            });
+
+            // Tab switching for main sections
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-target');
+
+                    // Update active tab
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    // Show corresponding section
+                    document.querySelectorAll('.section').forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === target) {
+                            section.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            // Form tabs functionality
+            document.querySelectorAll('.form-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+
+                    // Update active tab
+                    document.querySelectorAll('.form-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    // Show corresponding tab content
+                    document.querySelectorAll('.form-tab-content').forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${tabId}-tab`) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+        });
+
+        // cadets-list.js
+        class CadetsList {
+            searchCadets() {
+                // For compatibility with filter/search button handlers
+                this.loadCadets();
+            }
+            // Load the most recent cadets (e.g., last 5 added)
+            async loadRecentCadets() {
+                try {
+                    // Use backend sort if available, fallback to first page sorted by createdAt desc
+                    const response = await fetch(`${API_BASE_URL}/cadets?page=0&size=5&sort=createdAt,desc`);
+                    if (!response.ok) throw new Error('Failed to fetch recent cadets');
+                    const data = await response.json();
+                    this.renderRecentCadets(data.content || []);
+                } catch (error) {
+                    const tbody = document.querySelector('#recentCadetsTable tbody');
+                    if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="text-center text-red-500">Failed to load recent cadets</td></tr>`;
+                }
+            }
+
+            renderRecentCadets(cadets) {
+                const tbody = document.querySelector('#recentCadetsTable tbody');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+                cadets.forEach(cadet => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="font-medium">${cadet.cadetNumber}</td>
+                        <td>${cadet.fullName}</td>
+                        <td><span class="badge badge-primary">${cadet.rank}</span></td>
+                        <td>${cadet.schoolName || ''}</td>
+                        <td>${cadet.districtName || ''}</td>
+                        <td><span class="badge ${cadet.status === 'ACTIVE' ? 'badge-success' : 'badge-warning'}">${cadet.status}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn text-blue-600 hover:text-blue-800 view-cadet" data-id="${cadet.id}" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn text-green-600 hover:text-green-800 edit-cadet" data-id="${cadet.id}" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                // Add event listeners for view and edit buttons
+                document.querySelectorAll('#recentCadetsTable .view-cadet').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const cadetId = e.currentTarget.dataset.id;
+                        try {
+                            // Fetch cadet details and show profile modal
+                            const cadet = await ApiService.getCadet(cadetId);
+                            this.populateProfileModal(cadet);
+                            openModal('cadetProfileModal');
+                        } catch (error) {
+                            alert('Failed to load cadet profile.');
+                        }
+                    });
+                });
+                document.querySelectorAll('#recentCadetsTable .edit-cadet').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const cadetId = e.currentTarget.dataset.id;
+                        try {
+                            // Fetch cadet details and show edit modal
+                            const cadet = await ApiService.getCadet(cadetId);
+                            // Populate the form for editing
+                            CadetFormHandler.populateForm(cadet);
+                            // Change modal title to Edit
+                            const modalTitle = document.querySelector('#addCadetModal h3');
+                            if (modalTitle) modalTitle.textContent = 'Edit Cadet';
+                            openModal('addCadetModal');
+                        } catch (error) {
+                            alert('Failed to load cadet for editing.');
+                        }
+                    });
+                });
+            }
+            constructor() {
+                this.currentPage = 0;
+                this.pageSize = 10;
+                this.sortBy = 'id';
+                this.sortDir = 'asc';
+                this.filters = {};
+            }
+
+            async loadCadets() {
+                try {
+                    // If search query, use search endpoint
+                    if (this.query && this.query.trim() !== '') {
+                        const data = await ApiService.searchCadets(this.query, this.currentPage, this.pageSize);
+                        this.renderCadets(data.content || []);
+                        this.renderPagination(data);
+                        return;
+                    }
+                    // Otherwise, use paginated endpoint with filters
+                    const data = await ApiService.getCadets(this.currentPage, this.pageSize, this.filters, this.sortBy, this.sortDir);
+                    this.renderCadets(data.content || []);
+                    this.renderPagination(data);
+                } catch (e) {
+                    this.renderCadets([]);
+                }
+            }
+
+            renderCadets(cadets) {
+                const tbody = document.querySelector('#cadetsTable tbody');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+                if (!cadets || cadets.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td colspan="7" class="text-center text-gray-500 py-6">No cadets found.</td>`;
+                    tbody.appendChild(row);
+                    // Hide pagination if no results
+                    const paginationContainer = document.querySelector('.pagination-container');
+                    if (paginationContainer) paginationContainer.innerHTML = '';
+                    return;
+                }
+                cadets.forEach(cadet => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="font-medium">${cadet.cadetNumber}</td>
+                        <td>${cadet.fullName}</td>
+                        <td><span class="badge badge-primary">${cadet.rank}</span></td>
+                        <td>${cadet.schoolName || ''}</td>
+                        <td>${cadet.districtName || ''}</td>
+                        <td><span class="badge ${cadet.status === 'ACTIVE' ? 'badge-success' : 'badge-warning'}">${cadet.status}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn text-blue-600 hover:text-blue-800 view-cadet" data-id="${cadet.id}" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn text-green-600 hover:text-green-800 edit-cadet" data-id="${cadet.id}" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn text-red-600 hover:text-red-800 delete-cadet" data-id="${cadet.id}" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                this.addEventListeners();
+            }
+
+            renderPagination(cadetsPage) {
+                const paginationContainer = document.querySelector('.pagination-container');
+                if (!paginationContainer) return;
+
+                const totalPages = cadetsPage.totalPages;
+                const currentPage = cadetsPage.number;
+                const totalElements = cadetsPage.totalElements;
+                const start = totalElements === 0 ? 0 : currentPage * this.pageSize + 1;
+                const end = Math.min((currentPage + 1) * this.pageSize, totalElements);
+
+                // Hide pagination if only one page or no results
+                if (totalPages <= 1 || totalElements === 0) {
+                    paginationContainer.innerHTML = '';
+                    return;
+                }
+
+                let paginationHTML = `
+                    <div class="flex justify-between items-center">
+                        <div class="text-sm text-gray-600">
+                            Showing ${start} to ${end} of ${totalElements} results
+                        </div>
+                        <div class="flex space-x-2">
+                `;
+
+                // Previous button
+                paginationHTML += `
+                    <button class="px-3 py-1 rounded border border-gray-300 text-gray-600 hover:bg-gray-50 pagination-btn" 
+                                    ${currentPage === 0 ? 'disabled' : ''} data-page="${currentPage - 1}">
+                        Previous
+                    </button>
+                `;
+
+                // Page numbers
+                for (let i = 0; i < totalPages; i++) {
+                    paginationHTML += `
+                        <button class="px-3 py-1 rounded border ${i === currentPage ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-gray-300 text-gray-600 hover:bg-gray-50'} pagination-btn" 
+                                        data-page="${i}">
+                            ${i + 1}
+                        </button>
+                    `;
+                }
+
+                // Next button
+                paginationHTML += `
+                    <button class="px-3 py-1 rounded border border-gray-300 text-gray-600 hover:bg-gray-50 pagination-btn" 
+                                    ${currentPage === totalPages - 1 ? 'disabled' : ''} data-page="${currentPage + 1}">
+                        Next
+                    </button>
+                `;
+
+                paginationHTML += `</div></div>`;
+                paginationContainer.innerHTML = paginationHTML;
+
+                // Add event listeners to pagination buttons
+                document.querySelectorAll('.pagination-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const page = parseInt(e.target.dataset.page);
+                        if (isNaN(page) || page < 0 || page >= totalPages || page === currentPage) return;
+                        this.currentPage = page;
+                        if (Object.keys(this.filters).length > 0) {
+                            this.searchCadets();
+                        } else {
+                            this.loadCadets();
+                        }
+                    });
+                });
+            }
+
+            addEventListeners() {
+                // View cadet
+                document.querySelectorAll('.view-cadet').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const cadetId = btn.dataset.id;
+                        try {
+                            const cadet = await ApiService.getCadet(cadetId);
+                            this.populateProfileModal(cadet);
+                            openModal('cadetProfileModal');
+                        } catch (error) {
+                            alert('Failed to load cadet profile.');
+                        }
+                    });
+                });
+                // Edit cadet
+                document.querySelectorAll('.edit-cadet').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const cadetId = btn.dataset.id;
+                        try {
+                            const cadet = await ApiService.getCadet(cadetId);
+                            CadetFormHandler.populateForm(cadet);
+                            const modalTitle = document.querySelector('#addCadetModal h3');
+                            if (modalTitle) modalTitle.textContent = 'Edit Cadet';
+                            openModal('addCadetModal');
+                        } catch (error) {
+                            alert('Failed to load cadet for editing.');
+                        }
+                    });
+                });
+                // Delete cadet (unchanged)
+                document.querySelectorAll('.delete-cadet').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const cadetId = btn.dataset.id;
+                        this.deleteCadet(cadetId);
+                    });
+                });
+                // Search bar
+                const searchInput = document.querySelector('.search-input');
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        this.query = e.target.value;
+                        this.currentPage = 0;
+                        this.loadCadets();
+                    });
+                }
+            }
+
+            async viewCadet(cadetId) {
+                try {
+                    const cadet = await ApiService.getCadetById(cadetId);
+                    // Populate the profile modal with cadet data
+                    this.populateProfileModal(cadet);
+                    openModal('cadetProfileModal');
+                } catch (error) {
+                    console.error('Error viewing cadet:', error);
+                }
+            }
+
+            async editCadet(cadetId) {
+                try {
+                    await CadetFormHandler.populateCadetForm(cadetId);
+
+                    // Change the modal title to "Edit Cadet"
+                    document.querySelector('#addCadetModal h3').textContent = 'Edit Cadet';
+
+                    // Update the form submission handler
+                    const form = document.querySelector('#addCadetModal form');
+                    form.onsubmit = (e) => CadetFormHandler.handleSubmit(e);
+
+                    openModal('addCadetModal');
+                } catch (error) {
+                    console.error('Error editing cadet:', error);
+                }
+            }
+
+            async deleteCadet(cadetId) {
+                if (confirm('Are you sure you want to delete this cadet?')) {
+                    try {
+                        const success = await ApiService.deleteCadet(cadetId);
+                        if (success) {
+                            alert('Cadet deleted successfully!');
+                            this.loadCadets();
+                        } else {
+                            alert('Error deleting cadet. Please try again.');
+                        }
+                    } catch (error) {
+                        console.error('Error deleting cadet:', error);
+                        alert('Error deleting cadet. Please try again.');
+                    }
+                }
+            }
+
+            populateProfileModal(cadet) {
+                // Populate all profile fields with cadet data
+                document.getElementById('profileName').textContent = cadet.fullName;
+                document.getElementById('profileCadetNo').textContent = cadet.cadetNumber;
+                document.getElementById('profileRank').textContent = cadet.rank;
+                document.getElementById('profileStatus').textContent = cadet.status;
+                document.getElementById('profileSchool').textContent = cadet.schoolName;
+                document.getElementById('profileDistrict').textContent = cadet.districtName;
+                document.getElementById('profileContact').textContent = cadet.contactNumber;
+                document.getElementById('profilePassout').textContent = cadet.passoutYear;
+
+                // Personal Information
+                document.getElementById('profileFullName').textContent = cadet.fullName;
+                document.getElementById('profileNepaliName').textContent = cadet.nepaliName || 'N/A';
+                document.getElementById('profileGender').textContent = cadet.gender;
+                document.getElementById('profileDob').textContent = cadet.dateOfBirth || 'N/A';
+                document.getElementById('profileBloodGroup').textContent = cadet.bloodGroup || 'N/A';
+
+                // Contact Information
+                document.getElementById('profileAddress').textContent = cadet.address;
+                document.getElementById('profilePhone').textContent = cadet.contactNumber;
+                document.getElementById('profileEmail').textContent = cadet.email || 'N/A';
+                document.getElementById('profileEmergencyContact').textContent = cadet.emergencyContact || 'N/A';
+
+                // Education Information
+                document.getElementById('profileSchoolFull').textContent = cadet.schoolName;
+                document.getElementById('profileDistrictFull').textContent = cadet.districtName;
+                document.getElementById('profileBatch').textContent = cadet.batch || 'N/A';
+                document.getElementById('profilePassoutYear').textContent = cadet.passoutYear || 'N/A';
+                document.getElementById('profileGrade').textContent = cadet.grade || 'N/A';
+
+                // Guardian Information
+                document.getElementById('profileGuardianName').textContent = cadet.guardianName || 'N/A';
+                document.getElementById('profileGuardianRelation').textContent = cadet.guardianRelation || 'N/A';
+                document.getElementById('profileGuardianContact').textContent = cadet.guardianContact || 'N/A';
+                document.getElementById('profileGuardianOccupation').textContent = cadet.guardianOccupation || 'N/A';
+                document.getElementById('profileGuardianAddress').textContent = cadet.guardianAddress || 'N/A';
+
+                // Update the edit button data-id
+                document.querySelector('.edit-cadet').dataset.id = cadet.id;
+            }
+        }
+
+        // dashboard.js
+        class Dashboard {
+            static async loadDashboardData() {
+                try {
+                    // Get total cadets count
+                    const totalCadets = await ApiService.getTotalCadetsCount();
+                    document.querySelector('.stat-card:nth-child(1) .text-2xl').textContent = totalCadets;
+
+                    // Get school stats
+                    const schoolStats = await ApiService.getSchoolStats();
+                    document.querySelector('.stat-card:nth-child(2) .text-2xl').textContent = schoolStats.totalSchools || 42;
+                    document.querySelector('.stat-card:nth-child(3) .text-2xl').textContent = schoolStats.totalDistricts || 12;
+
+                    // Update charts with real data
+                    this.updateCharts();
+                } catch (error) {
+                    console.error('Error loading dashboard data:', error);
+                }
+            }
+
+            static async updateCharts() {
+                try {
+                    // Get cadets by district for the chart
+                    const districts = await ApiService.getDistricts();
+                    const districtCounts = {};
+
+                    for (const district of districts) {
+                        const cadets = await ApiService.getCadetsByDistrict(district.id);
+                        districtCounts[district.name] = cadets.length;
+                    }
+
+                    // Update district chart
+                    const districtChart = Chart.getChart('districtChart');
+                    if (districtChart) {
+                        districtChart.data.labels = Object.keys(districtCounts);
+                        districtChart.data.datasets[0].data = Object.values(districtCounts);
+                        districtChart.update();
+                    }
+
+                    // Get cadets by status for the status chart
+                    const activeCadets = await ApiService.getCadetsByStatus('ACTIVE');
+                    const inactiveCadets = await ApiService.getCadetsByStatus('INACTIVE');
+
+                    // Update status chart
+                    const statusChart = Chart.getChart('statusChart');
+                    if (statusChart) {
+                        statusChart.data.datasets[0].data = [activeCadets.length, inactiveCadets.length];
+                        statusChart.update();
+                    }
+
+                    // Get cadets by passout year for the passout chart
+                    // This would require a custom endpoint or client-side grouping
+                    // For now, we'll use a placeholder
+                } catch (error) {
+                    console.error('Error updating charts:', error);
+                }
+            }
+        }
+
+        // main.js
+        document.addEventListener('DOMContentLoaded', async function () {
+
+            // Initialize form populations
+            await FormPopulationService.populateDistrictDropdown();
+            await FormPopulationService.populatePassoutYearDropdown();
+
+            // Initialize cadets list
+            window.cadetsList = new CadetsList();
+            await window.cadetsList.loadCadets();
+            // Load recent cadets for dashboard
+            await window.cadetsList.loadRecentCadets();
+
+            // Load dashboard data
+            await Dashboard.loadDashboardData();
+
+            // Set up event listeners for search and filters
+            const searchInput = document.querySelector('.search-input');
+            const searchButton = document.querySelector('#searchButton');
+
+            if (searchInput && searchButton) {
+                searchButton.addEventListener('click', () => {
+                    window.cadetsList.filters.query = searchInput.value;
+                    window.cadetsList.currentPage = 0;
+                    window.cadetsList.searchCadets();
+                });
+
+                searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        searchButton.click();
+                    }
+                });
+            }
+
+            // Set up filter event listeners
+            const districtFilter = document.querySelector('#districtFilter');
+            const schoolFilter = document.querySelector('#schoolFilter');
+            // Use nth-of-type to select the correct filter dropdowns for rank and status
+            const filterSelects = document.querySelectorAll('.filter-select');
+            const rankFilter = filterSelects[2] || null;
+            const statusFilter = filterSelects[3] || null;
+            const applyFiltersButton = document.querySelector('#applyFilters');
+
+            if (applyFiltersButton) {
+                applyFiltersButton.addEventListener('click', () => {
+                    window.cadetsList.filters = {};
+
+                    if (districtFilter && districtFilter.value) {
+                        window.cadetsList.filters.districtId = districtFilter.value;
+                    }
+                    if (schoolFilter && schoolFilter.value) {
+                        window.cadetsList.filters.schoolId = schoolFilter.value;
+                    }
+                    if (rankFilter && rankFilter.value) {
+                        window.cadetsList.filters.rank = rankFilter.value;
+                    }
+                    if (statusFilter && statusFilter.value) {
+                        window.cadetsList.filters.status = statusFilter.value;
+                    }
+                    window.cadetsList.currentPage = 0;
+                    window.cadetsList.searchCadets();
+                });
+            }
+
+            // Set up add cadet form submission
+            const addCadetForm = document.querySelector('#addCadetModal form');
+            if (addCadetForm) {
+                addCadetForm.onsubmit = (e) => CadetFormHandler.handleSubmit(e);
+            }
+
+            // Set up tab switching
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-target');
+
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    // Show corresponding section
+                    document.querySelectorAll('.section').forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === target) {
+                            section.classList.add('active');
+
+                            // Load data when switching to specific tabs
+                            if (target === 'allCadets') {
+                                window.cadetsList.loadCadets();
+                            } else if (target === 'dashboard') {
+                                Dashboard.loadDashboardData();
+                            }
+                        }
+                    });
+                });
+            });
+        });
+        // --- MOD: Dynamic NCC Batch and Passout Year population ---
+        document.addEventListener('DOMContentLoaded', function () {
+            const schoolSelect = document.querySelector('#addCadetModal select[name="school"]');
+            const batchSelect = document.querySelector('#addCadetModal select[name="nccBatch"]');
+            const passoutYearSelect = document.querySelector('#addCadetModal select[name="passoutYear"]');
+
+            if (schoolSelect && batchSelect && passoutYearSelect) {
+                schoolSelect.addEventListener('change', async function () {
+                    const schoolId = this.value;
+
+                    if (!schoolId) {
+                        batchSelect.innerHTML = '<option value="">Select Batch</option>';
+                        passoutYearSelect.innerHTML = '<option value="">Select Year</option>';
+                        return;
+                    }
+
+                    try {
+                        const res = await fetch(`$ {
+                                        API_BASE_URL
+                                    }
+
+                                    /schools/$ {
+                                        schoolId
+                                    }
+
+                                    /batches`);
+                        if (!res.ok) throw new Error('Failed to fetch batches');
+                        const batches = await res.json();
+                        // Extract unique batches and years
+                        const batchSet = new Set();
+                        const yearSet = new Set();
+
+                        batches.forEach(b => {
+                            if (b.nccBatch) batchSet.add(b.nccBatch);
+
+                            if (b.passoutDate) {
+                                const year = new Date(b.passoutDate).getFullYear();
+                                if (!isNaN(year)) yearSet.add(year);
+                            }
+                        });
+
+                        // Populate NCC Batch
+                        batchSelect.innerHTML = '<option value="">Select Batch</option>' + Array.from(batchSet).map(b => `<option value="${b}" >$ {
+                                        b
+                                    }
+
+                                    </option>`).join('');
+
+                        // Populate Passout Year
+                        passoutYearSelect.innerHTML = '<option value="">Select Year</option>' + Array.from(yearSet).sort((a, b) => b - a).map(y => `<option value="${y}" >$ {
+                                        y
+                                    }
+
+                                    </option>`).join('');
+                    }
+
+                    catch (err) {
+                        batchSelect.innerHTML = '<option value="">Select Batch</option>';
+                        passoutYearSelect.innerHTML = '<option value="">Select Year</option>';
+                    }
+                });
+            }
+        });
+
+
+
+
+        // --- Report Generation Logic ---
+        document.addEventListener('DOMContentLoaded', function () {
+            const generateReportBtn = document.getElementById('generateReportBtn');
+            if (!generateReportBtn) return;
+
+            generateReportBtn.addEventListener('click', async function (e) {
+                e.preventDefault();
+
+                // Get selected values
+                const reportType = document.querySelector('select[name="reportType"]').value;
+                const exportFormat = document.querySelector('select[name="exportFormat"]').value;
+                const districtId = document.querySelector('select[name="district"]').value;
+                const schoolId = document.querySelector('select[name="school"]').value;
+
+                // Validate
+                if (!reportType || !exportFormat) {
+                    alert('Please select report type and export format.');
+                    return;
+                }
+
+                // Prepare request payload
+                const payload = {
+                    reportType,
+                    exportFormat,
+                    districtId: districtId || null,
+                    schoolId: schoolId || null,
+                    startDate: null,
+                    endDate: null
+                };
+
+                try {
+                    generateReportBtn.disabled = true;
+                    generateReportBtn.textContent = 'Generating...';
+
+                    const response = await fetch('http://localhost:8081/api/reports/generate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(errorText || 'Failed to generate report');
+                    }
+
+                    // Get filename from Content-Disposition header
+                    const disposition = response.headers.get('Content-Disposition');
+                    let filename = 'report';
+                    if (disposition && disposition.indexOf('filename=') !== -1) {
+                        filename = disposition.split('filename=')[1].replace(/"/g, '');
+                    } else {
+                        // Fallback filename based on format
+                        const ext = exportFormat.toLowerCase() === 'excel' ? 'xlsx' : exportFormat.toLowerCase();
+                        filename = `report.${ext}`;
+                    }
+
+                    // Download file
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+
+                    // Clean up
+                    setTimeout(() => {
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                    }, 100);
+
+                } catch (err) {
+                    alert('Error: ' + err.message);
+                } finally {
+                    generateReportBtn.disabled = false;
+                    generateReportBtn.textContent = 'Generate Report';
+                }
+            });
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+            const reportForm = document.querySelector('#reports form');
+            if (reportForm) {
+                reportForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    const reportType = document.getElementById('reportType').value;
+                    const exportFormat = document.getElementById('exportFormat').value;
+                    const districtId = document.getElementById('districtReportFilter').value;
+                    const schoolId = document.getElementById('schoolReportFilter').value;
+
+                    if (!reportType || !exportFormat) {
+                        alert('Please select report type and export format.');
+                        return;
+                    }
+
+                    const payload = {
+                        reportType,
+                        exportFormat,
+                        districtId: districtId || null,
+                        schoolId: schoolId || null,
+                        startDate: null,
+                        endDate: null
+                    };
+
+                    const submitBtn = document.getElementById('generateReportSubmitBtn');
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Generating...';
+                    try {
+                        const response = await fetch('http://localhost:8081/api/reports/generate', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!response.ok) {
+                            const errorText = await response.text();
+                            throw new Error(errorText || 'Failed to generate report');
+                        }
+                        const disposition = response.headers.get('Content-Disposition');
+                        let filename = 'report';
+                        if (disposition && disposition.indexOf('filename=') !== -1) {
+                            filename = disposition.split('filename=')[1].replace(/"/g, '');
+                        } else {
+                            filename += '.' + exportFormat.toLowerCase();
+                        }
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        setTimeout(() => {
+                            window.URL.revokeObjectURL(url);
+                            document.body.removeChild(a);
+                        }, 100);
+                    } catch (err) {
+                        alert('Error: ' + err.message);
+                    } finally {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="fas fa-download mr-2"></i> Generate Report';
+                    }
+                });
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Populate district dropdown for report section
+            const districtReportFilter = document.getElementById('districtReportFilter');
+            const schoolReportFilter = document.getElementById('schoolReportFilter');
+            if (districtReportFilter) {
+                ApiService.getDistricts().then(districts => {
+                    districtReportFilter.innerHTML = '<option value="">Select District</option>';
+                    districts.forEach(d => {
+                        districtReportFilter.innerHTML += `<option value="${d.id}">${d.name}</option>`;
+                    });
+                });
+                districtReportFilter.addEventListener('change', async function (e) {
+                    const districtId = e.target.value;
+                    if (districtId && schoolReportFilter) {
+                        const schools = await ApiService.getSchoolsByDistrict(districtId);
+                        schoolReportFilter.innerHTML = '<option value="">Select School</option>';
+                        schools.forEach(s => {
+                            schoolReportFilter.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+                        });
+                    } else if (schoolReportFilter) {
+                        schoolReportFilter.innerHTML = '<option value="">Select School</option>';
+                    }
+                });
+            }
+        });
+
+    </script>
+    <!-- SheetJS and jsPDF CDN for Excel/CSV/PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script src="../assets/js/main.js"></script>
+</div>
+
+
+
+</html>

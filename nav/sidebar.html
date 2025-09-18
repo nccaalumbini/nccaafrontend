@@ -1,0 +1,85 @@
+<!-- Mobile Menu Button -->
+<button id="mobileMenuBtn" class="md:hidden fixed top-4 left-4 z-50 bg-olive-700 text-white p-3 rounded-full shadow-lg">
+    <i class="fas fa-bars"></i>
+</button>
+<!-- Sidebar -->
+<aside id="sidebar"
+    class="fixed top-0 left-0 h-full w-64 bg-olive-700 text-olive-50 flex flex-col z-50 shadow-xl transition-all duration-300">
+    <div class="flex flex-col items-center py-6 border-b border-olive-600">
+        <img src="../assets/image/hero.png" alt="NCC Logo" class="w-16 h-16 rounded-full border-2 border-white mb-2">
+        <span class="text-lg font-bold text-olive-50 mb-2">NCCAA</span>
+        <button id="sidebarToggle" class="text-olive-200 hover:text-white mt-2">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+    </div>
+    <nav class="flex-1 px-2 py-4 space-y-1">
+        <a href="dashboard.html" class=" nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition font-medium
+                text-olive-50 active">
+            <span class="nav-icon"><i class="fas fa-home"></i></span>
+            <span class="nav-text" lang="en">Dashboard</span>
+
+        </a>
+        <a href="Cadetmanagement.html"
+            class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition font-medium text-olive-50">
+            <span class="nav-icon"><i class="fas fa-user-plus"></i></span>
+            <span class="nav-text" lang="en">Cadets</span>
+
+        </a>
+        <a href="school.html"
+            class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition font-medium text-olive-50">
+            <span class="nav-icon"><i class="fas fa-school"></i></span>
+            <span class="nav-text" lang="en">Schools </span>
+
+        </a>
+        <a href="document.html"
+            class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition font-medium text-olive-50">
+            <span class="nav-icon"><i class="fas fa-chart-bar"></i></span>
+            <span class="nav-text" lang="en">Reports</span>
+
+        </a>
+        <a href="message.html"
+            class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition font-medium text-olive-50">
+            <span class="nav-icon"><i class="fas fa-comments"></i></span>
+            <span class="nav-text" lang="en">Messages</span>
+
+        </a>
+        <a href="meeting.html"
+            class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition font-medium text-olive-50">
+            <span class="nav-icon"><i class="fas fa-video"></i></span>
+            <span class="nav-text" lang="en">Meet</span>
+
+        </a>
+        <a href="#" data-target="createuser"
+            class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition font-medium text-olive-50">
+            <span class="nav-icon"><i class="fas fa-cog"></i></span>
+            <span class="nav-text" lang="en">Create User</span>
+        </a>
+    </nav>
+    <div class="sidebar-footer px-4 py-4 border-t border-olive-600 flex flex-col gap-2">
+
+        <button onclick="logout()"
+            class="logout-btn px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg font-semibold shadow transition flex items-center justify-center gap-2">
+            <i class="fas fa-sign-out-alt"></i>
+            <span class="logout-text" lang="en">Logout</span>
+
+        </button>
+    </div>
+</aside>
+
+<!-- Resolve admin links relative to current page so "Create User" opens the correct file -->
+<script>
+    (function () {
+        const el = document.querySelector('a[data-target="createuser"]');
+        if (!el) return;
+        const path = window.location.pathname || '';
+        let href = '/superadDash/createuser.html'; // default absolute root (works when served)
+        if (path.includes('/adminDash/')) {
+            href = '../superadDash/createuser.html';
+        } else if (path.includes('/superadDash/')) {
+            href = 'createuser.html';
+        } else if (path.endsWith('/') || path === '') {
+            href = 'superadDash/createuser.html';
+        }
+        el.setAttribute('href', href);
+    })();
+</script>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCCAA Lumbini Cadet System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="icon" href="assets/image/logo.png" type="image/png">
+    <link rel="stylesheet" href="../assets/public/dash.css">
+
+
+
+</head>
+
+<body class="bg-gradient-to-br from-olive-50 to-olive-200 min-h-screen font-sans">
+    <!-- App Container (visible by default) -->
+    <div id="appContainer">
+        <!-- Sidebar Include -->
+        <div id="sidebar-container"></div>
+
+        <!-- Main Content -->
+        <div id="app" class="ml-0 md:ml-64 min-h-screen">
+
+            <!-- Dashboard, Add Cadet, View Cadets, etc. -->
+            <div id="dashboard" class="container mx-auto p-2 md:p-6 mt-14 md:mt-0">
+                <!-- Top Bar -->
+                <div class="bg-white shadow-sm py-4 px-6 flex justify-between items-center mt-14 md:mt-0">
+                    <div>
+                        <h2 id="screenTitle" class="text-xl font-bold text-olive-800">Dashboard</h2>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-3 bg-olive-50 rounded-full py-2 px-4">
+                            <img src="../assets/image/hero.png" alt="User Avatar"
+                                class="w-8 h-8 rounded-full border-2 border-olive-300">
+                            <span class="font-medium text-olive-800" id="userName">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 md:gap-6 mb-4 md:mb-8">
+                    <div
+                        class="stat-card bg-white rounded-xl shadow-soft p-4 md:p-6 flex flex-col items-center border border-olive-200">
+                        <div class="bg-olive-100 p-2 md:p-3 rounded-full mb-2 md:mb-4">
+                            <i class="fas fa-users text-olive-700 text-lg md:text-xl"></i>
+                        </div>
+                        <h3 class="text-olive-600 mb-1 md:mb-2 font-semibold text-base md:text-lg" lang="en">Total
+                            Cadets
+                        </h3>
+                        <h3 class="text-olive-600 mb-1 md:mb-2 hidden font-semibold text-base md:text-lg" lang="np">कुल
+                            क्याडेट</h3>
+                        <p id="totalCadets" class="text-2xl md:text-4xl font-extrabold text-olive-700">0</p>
+                    </div>
+                    <div
+                        class="stat-card bg-white rounded-xl shadow-soft p-4 md:p-6 flex flex-col items-center border border-blue-100">
+                        <div class="bg-blue-100 p-2 md:p-3 rounded-full mb-2 md:mb-4">
+                            <i class="fas fa-male text-blue-700 text-lg md:text-xl"></i>
+                        </div>
+                        <h3 class="text-blue-600 mb-1 md:mb-2 font-semibold text-base md:text-lg" lang="en">Male Cadets
+                        </h3>
+                        <h3 class="text-blue-600 mb-1 md:mb-2 hidden font-semibold text-base md:text-lg" lang="np">पुरुष
+                            क्याडेट</h3>
+                        <p id="maleCadets" class="text-2xl md:text-4xl font-extrabold text-blue-700">0</p>
+                    </div>
+                    <div
+                        class="stat-card bg-white rounded-xl shadow-soft p-4 md:p-6 flex flex-col items-center border border-pink-100">
+                        <div class="bg-pink-100 p-2 md:p-3 rounded-full mb-2 md:mb-4">
+                            <i class="fas fa-female text-pink-700 text-lg md:text-xl"></i>
+                        </div>
+                        <h3 class="text-pink-600 mb-1 md:mb-2 font-semibold text-base md:text-lg" lang="en">Female
+                            Cadets
+                        </h3>
+                        <h3 class="text-pink-600 mb-1 md:mb-2 hidden font-semibold text-base md:text-lg" lang="np">महिला
+                            क्याडेट</h3>
+                        <p id="femaleCadets" class="text-2xl md:text-4xl font-extrabold text-pink-700">0</p>
+                    </div>
+                </div>
+
+
+                <!-- Recent Activity -->
+                <div class="bg-white rounded-2xl shadow-soft p-4 md:p-6 mb-4 md:mb-8">
+                    <div
+                        class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 md:mb-6 gap-2">
+                        <h3 class="text-lg md:text-xl font-bold text-olive-800" lang="en">Recent Activity</h3>
+                        <h3 class="text-lg md:text-xl font-bold text-olive-800 hidden" lang="np">हालको गतिविधि</h3>
+                        <button class="text-olive-600 hover:text-olive-800 self-end sm:self-auto">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-3 md:space-y-4">
+                        <!-- Example activity items, repeat as needed -->
+                        <div class="flex items-start gap-2 md:gap-3 pb-3 md:pb-4 border-b border-olive-100">
+                            <div class="bg-green-100 p-1 md:p-2 rounded-full mt-1">
+                                <i class="fas fa-user-plus text-green-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-olive-800 text-sm md:text-base" lang="en">New cadet
+                                    registered: <span class="font-semibold">Samrita Thapa </span></p>
+                                <p class="font-medium text-olive-800 text-sm md:text-base hidden" lang="np">नयाँ क्याडेट
+                                    दर्ता: <span class="font-semibold">Samrita Thapa </span></p>
+                                <p class="text-xs md:text-sm text-olive-500">2 hours ago</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-2 md:gap-3 pb-3 md:pb-4 border-b border-olive-100">
+                            <div class="bg-blue-100 p-1 md:p-2 rounded-full mt-1">
+                                <i class="fas fa-edit text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-olive-800 text-sm md:text-base" lang="en">Cadet information
+                                    updated: <span class="font-semibold">Sanju Thapa </span></p>
+                                <p class="font-medium text-olive-800 text-sm md:text-base hidden" lang="np">क्याडेट
+                                    जानकारी अपडेट: <span class="font-semibold">Sanju Thapa </span></p>
+                                <p class="text-xs md:text-sm text-olive-500">Yesterday</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-2 md:gap-3">
+                            <div class="bg-purple-100 p-1 md:p-2 rounded-full mt-1">
+                                <i class="fas fa-file-pdf text-purple-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-olive-800 text-sm md:text-base" lang="en">Report generated:
+                                    Monthly Cadet Summary
+                                </p>
+                                <p class="font-medium text-olive-800 text-sm md:text-base hidden" lang="np">रिपोर्ट
+                                    जनरेट: मासिक क्याडेट
+                                    सारांश</p>
+                                <p class="text-xs md:text-sm text-olive-500">2 days ago</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl shadow-soft p-6">
+                        <h3 class="text-xl font-bold text-olive-800 mb-4" lang="en">District Distribution</h3>
+                        <h3 class="text-xl font-bold text-olive-800 mb-4 hidden" lang="np">जिल्ला वितरण</h3>
+                        <div class="h-64 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="relative w-40 h-40 mx-auto mb-4">
+                                    <div class="absolute inset-0 rounded-full border-8 border-olive-500"></div>
+                                    <div class="absolute inset-8 rounded-full border-8 border-olive-300"></div>
+                                    <div class="absolute inset-16 rounded-full border-8 border-olive-200"></div>
+                                </div>
+                                <p class="text-olive-600" lang="en">Top districts: Palpa, Rupandehi, Kapilvastu</p>
+                                <p class="text-olive-600 hidden" lang="np">शीर्ष जिल्लाहरू: पाल्पा, रुपन्देही, कपिलवस्तु
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-soft p-6">
+                        <h3 class="text-xl font-bold text-olive-800 mb-4" lang="en">Rank Distribution</h3>
+                        <h3 class="text-xl font-bold text-olive-800 mb-4 hidden" lang="np">पद वितरण</h3>
+                        <div class="h-64 flex items-center justify-center">
+                            <div class="w-full max-w-xs">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-olive-700">Cadet</span>
+                                    <span class="font-bold text-olive-800">45%</span>
+                                </div>
+                                <div class="h-3 bg-olive-100 rounded-full mb-4">
+                                    <div class="h-3 bg-olive-500 rounded-full" style="width: 45%"></div>
+                                </div>
+
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-olive-700">Corporal</span>
+                                    <span class="font-bold text-olive-800">25%</span>
+                                </div>
+                                <div class="h-3 bg-olive-100 rounded-full mb-4">
+                                    <div class="h-3 bg-olive-500 rounded-full" style="width: 25%"></div>
+                                </div>
+
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-olive-700">Sergeant</span>
+                                    <span class="font-bold text-olive-800">15%</span>
+                                </div>
+                                <div class="h-3 bg-olive-100 rounded-full mb-4">
+                                    <div class="h-3 bg-olive-500 rounded-full" style="width: 15%"></div>
+                                </div>
+
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-olive-700">SUO</span>
+                                    <span class="font-bold text-olive-800">10%</span>
+                                </div>
+                                <div class="h-3 bg-olive-100 rounded-full">
+                                    <div class="h-3 bg-olive-500 rounded-full" style="width: 10%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script src="../assets/js/main.js"></script>
+
+
+</body>
+
+</html>

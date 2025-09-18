@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Scheduler</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .meeting-card {
+            transition: all 0.3s ease;
+        }
+
+        .meeting-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .copy-btn {
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        #toast {
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation -->
+        <div id="sidebar-container" class="hidden md:block w-64 flex-shrink-0 h-screen bg-olive-700 text-olive-50">
+        </div>
+        <div class="flex-1 flex flex-col min-h-screen">
+            <!-- Toast Notification -->
+            <div id="toast"
+                class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg opacity-0 z-50">
+                <span id="toast-message">Link copied to clipboard!</span>
+            </div>
+            <!-- Top Bar -->
+            <nav class="bg-blue-600 text-white shadow-lg sticky top-0 z-50" style="pointer-events:auto;">
+                <div class="flex items-center justify-between px-6 py-4">
+                    <div class="flex items-center space-x-3">
+                        <button id="sidebarToggleBtn" class="md:hidden text-white focus:outline-none mr-2">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <i class="fas fa-video text-2xl"></i>
+                        <h1 class="text-2xl font-bold tracking-tight">Meeting Scheduler</h1>
+                    </div>
+                    <div class="flex space-x-4">
+                        <a href="#home" class="nav-link hover:bg-blue-700 px-3 py-2 rounded-md transition">Home</a>
+                        <a href="#schedule"
+                            class="nav-link hover:bg-blue-700 px-3 py-2 rounded-md transition">Schedule</a>
+                        <a href="#meetings" class="nav-link hover:bg-blue-700 px-3 py-2 rounded-md transition">My
+                            Meetings</a>
+                    </div>
+                </div>
+            </nav>
+            <main class="flex-1 px-2 md:px-8 py-8 max-w-7xl mx-auto w-full" style="padding-top:1rem;">
+                <!-- Home Section -->
+                <section id="home" class="mb-16">
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl font-bold text-blue-600 mb-4">Welcome to Meeting Scheduler</h2>
+                        <p class="text-gray-600 text-lg max-w-2xl mx-auto">
+                            Schedule and join online meetings with Google Meet integration. Create meetings, generate
+                            links, and
+                            invite participants with ease.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div
+                            class="bg-white rounded-2xl shadow-lg p-8 text-center flex flex-col items-center meeting-card">
+                            <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+                                <i class="fas fa-calendar-plus text-blue-600 text-3xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Schedule Meetings</h3>
+                            <p class="text-gray-500">Create new meetings with custom titles, descriptions, and time
+                                slots.</p>
+                        </div>
+                        <div
+                            class="bg-white rounded-2xl shadow-lg p-8 text-center flex flex-col items-center meeting-card">
+                            <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+                                <i class="fas fa-link text-green-600 text-3xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Generate Links</h3>
+                            <p class="text-gray-500">Automatically generate Google Meet links for your meetings.</p>
+                        </div>
+                        <div
+                            class="bg-white rounded-2xl shadow-lg p-8 text-center flex flex-col items-center meeting-card">
+                            <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+                                <i class="fas fa-users text-purple-600 text-3xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Join Meetings</h3>
+                            <p class="text-gray-500">Easily join scheduled meetings with a single click.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Schedule Meeting Section -->
+                <section id="schedule" class="mb-16">
+                    <h2 class="text-3xl font-bold text-center text-blue-600 mb-8">Schedule a New Meeting</h2>
+
+                    <div class="bg-white rounded-2xl shadow-lg p-8 max-w-2xl mx-auto">
+                        <form id="meetingForm" class="space-y-6">
+                            <div>
+                                <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Meeting
+                                    Title</label>
+                                <input type="text" id="title" name="title" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    placeholder="Team Standup Meeting">
+                            </div>
+
+                            <div>
+                                <label for="description"
+                                    class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                                <textarea id="description" name="description" rows="3"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    placeholder="Brief description of the meeting agenda"></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="startTime" class="block text-sm font-medium text-gray-700 mb-1">Start
+                                        Time</label>
+                                    <input type="datetime-local" id="startTime" name="startTime" required
+                                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+
+                                <div>
+                                    <label for="endTime" class="block text-sm font-medium text-gray-700 mb-1">End
+                                        Time</label>
+                                    <input type="datetime-local" id="endTime" name="endTime" required
+                                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="organizer" class="block text-sm font-medium text-gray-700 mb-1">Organizer
+                                    Name</label>
+                                <input type="text" id="organizer" name="organizer" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    placeholder="Your Name">
+                            </div>
+
+                            <div>
+                                <button type="submit"
+                                    class="w-full bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-200 font-semibold">
+                                    <i class="fas fa-calendar-plus mr-2"></i>Schedule Meeting
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Meeting Scheduled Section (Initially Hidden) -->
+                <section id="meetingScheduled" class="hidden mb-16">
+                    <div class="bg-white rounded-2xl shadow-lg p-8 max-w-2xl mx-auto">
+                        <div class="text-center mb-6">
+                            <div
+                                class="bg-green-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-check-circle text-green-500 text-4xl"></i>
+                            </div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-2">Meeting Scheduled Successfully!</h2>
+                            <p class="text-gray-600">Your meeting has been scheduled and a Google Meet link has been
+                                generated.
+                            </p>
+                        </div>
+
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
+                            <h3 class="text-xl font-semibold text-blue-800 mb-2" id="scheduledTitle">Team Standup
+                                Meeting</h3>
+                            <p class="text-gray-700 mb-4" id="scheduledDescription">Daily team sync</p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Start Time</p>
+                                    <p class="text-gray-800" id="scheduledStartTime">Mon, Jun 12, 2023 10:00 AM</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">End Time</p>
+                                    <p class="text-gray-800" id="scheduledEndTime">Mon, Jun 12, 2023 10:30 AM</p>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <p class="text-sm font-medium text-gray-600">Organizer</p>
+                                <p class="text-gray-800" id="scheduledOrganizer">John Doe</p>
+                            </div>
+
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Meeting Link</p>
+                                <div class="flex items-center mt-1">
+                                    <input type="text" id="meetLink" readonly
+                                        class="flex-1 px-4 py-2 border border-gray-300 rounded-l-md bg-gray-100 text-blue-600">
+                                    <button onclick="copyLink()"
+                                        class="copy-btn bg-gray-200 text-gray-800 px-4 py-2 rounded-r-md border border-l-0 border-gray-300">
+                                        <i class="fas fa-copy mr-1"></i>Copy
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-center space-x-4">
+                            <button onclick="showSection('schedule')"
+                                class="bg-gray-200 text-gray-800 px-6 py-2 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500 transition duration-200 font-semibold">
+                                <i class="fas fa-plus-circle mr-2"></i>Schedule Another
+                            </button>
+                            <a id="joinLink" href="#" target="_blank"
+                                class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200 font-semibold">
+                                <i class="fas fa-video mr-2"></i>Join Meeting
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- My Meetings Section -->
+                <section id="meetings" class="mb-16">
+                    <h2 class="text-3xl font-bold text-center text-blue-600 mb-8">Scheduled Meetings</h2>
+
+                    <div id="meetingsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Meetings will be dynamically added here -->
+
+                        <!-- Meetings will be dynamically added here -->
+                    </div>
+
+                    <div id="noMeetingsMessage" class="text-center py-12 bg-white rounded-2xl shadow-lg">
+                        <i class="fas fa-calendar-times text-4xl text-gray-300 mb-4"></i>
+                        <p class="text-gray-500">No meetings scheduled yet. Schedule your first meeting above!</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+
+    <script>
+        // === CONFIG ===
+        const API_BASE = 'http://localhost:8081';
+
+        // Helpers
+        const qs = (sel, root = document) => root.querySelector(sel);
+        const qsa = (sel, root = document) => Array.from((root || document).querySelectorAll(sel));
+
+        // State (server-backed)
+        let meetings = [];
+
+        // Cached refs
+        const meetingsContainer = qs('#meetingsContainer');
+        const noMeetingsMessage = qs('#noMeetingsMessage');
+        const meetingForm = qs('#meetingForm');
+        const startInput = qs('#startTime');
+        const endInput = qs('#endTime');
+        const toastEl = qs('#toast');
+        const toastMsg = qs('#toast-message');
+
+        async function loadSidebar() {
+            try {
+                const res = await fetch('../nav/sidebar.html');
+                if (res.ok) {
+                    qs('#sidebar-container').innerHTML = await res.text();
+                }
+            } catch (err) { console.warn('sidebar load failed', err); }
+
+            const sidebarToggleBtn = qs('#sidebarToggleBtn');
+            if (sidebarToggleBtn) {
+                sidebarToggleBtn.addEventListener('click', () => {
+                    qs('#sidebar-container').classList.toggle('hidden');
+                });
+            }
+        }
+
+        function showToast(message) {
+            if (!toastEl) return;
+            toastMsg.textContent = message;
+            toastEl.classList.remove('opacity-0');
+            toastEl.classList.add('opacity-100');
+            clearTimeout(toastEl._hideTimer);
+            toastEl._hideTimer = setTimeout(() => {
+                toastEl.classList.remove('opacity-100');
+                toastEl.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        async function loadMeetingsFromServer() {
+            try {
+                const res = await fetch(`${API_BASE}/api/meetings`);
+                if (!res.ok) { console.warn('meetings fetch failed', res.status); meetings = []; }
+                else meetings = await res.json();
+            } catch (err) { console.warn('meetings load error', err); meetings = []; }
+            updateMeetingsList();
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadSidebar();
+
+            // default times
+            const now = new Date();
+            const later = new Date(now.getTime() + 30 * 60000);
+            if (startInput) startInput.value = formatDateTimeLocal(now);
+            if (endInput) endInput.value = formatDateTimeLocal(later);
+
+            // nav delegation for same-page links
+            document.body.addEventListener('click', (e) => {
+                const a = e.target.closest && e.target.closest('a');
+                if (!a) return;
+                const href = a.getAttribute('href') || '';
+                const isHash = href.startsWith('#');
+                if (isHash) {
+                    e.preventDefault();
+                    const id = href.substring(1);
+                    if (id) { showSection(id); const el = qs('#' + id); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
+                }
+            });
+
+            await loadMeetingsFromServer();
+            showSection('home');
+        });
+
+        function formatDateTimeLocal(date) {
+            const d = new Date(date);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            const hours = String(d.getHours()).padStart(2, '0');
+            const minutes = String(d.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            const el = document.getElementById(sectionId);
+            if (!el) return;
+            el.classList.remove('hidden');
+            if (sectionId === 'meetings') updateMeetingsList();
+        }
+
+        // schedule -> call backend /api/schedule (form-urlencoded)
+        if (meetingForm) {
+            meetingForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const title = qs('#title').value.trim();
+                const description = qs('#description').value.trim();
+                const startVal = qs('#startTime').value;
+                const endVal = qs('#endTime').value;
+                const organizer = qs('#organizer').value.trim();
+
+                if (!title || !organizer || !startVal || !endVal) { showToast('Please fill required fields'); return; }
+                if (new Date(endVal) <= new Date(startVal)) { showToast('End must be after start'); return; }
+
+                const params = new URLSearchParams();
+                params.append('title', title);
+                params.append('description', description);
+                params.append('startTime', new Date(startVal).toISOString());
+                params.append('endTime', new Date(endVal).toISOString());
+                params.append('organizer', organizer);
+
+                let created = null;
+                try {
+                    const res = await fetch(`${API_BASE}/api/schedule`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: params.toString()
+                    });
+                    if (res.ok) created = await res.json();
+                    else console.warn('schedule failed', res.status);
+                } catch (err) { console.warn('schedule error', err); }
+
+                if (!created) {
+                    // fallback client-side meeting object
+                    const id = generateMeetingId();
+                    created = { id, title, description, startTime: new Date(startVal).toISOString(), endTime: new Date(endVal).toISOString(), organizer, meetLink: `https://meet.google.com/${id}`, createdAt: new Date().toISOString() };
+                    showToast('Offline: meeting created locally');
+                } else showToast('Meeting scheduled (server)');
+
+                meetings.unshift(created);
+                updateMeetingsList();
+
+                // populate scheduled view
+                const scheduledTitle = qs('#scheduledTitle');
+                const scheduledDescription = qs('#scheduledDescription');
+                const scheduledStartTime = qs('#scheduledStartTime');
+                const scheduledEndTime = qs('#scheduledEndTime');
+                const scheduledOrganizer = qs('#scheduledOrganizer');
+                const meetLinkInput = qs('#meetLink');
+                const joinLink = qs('#joinLink');
+                if (scheduledTitle) scheduledTitle.textContent = created.title || '';
+                if (scheduledDescription) scheduledDescription.textContent = created.description || '';
+                if (scheduledStartTime) scheduledStartTime.textContent = formatDateTime(created.startTime);
+                if (scheduledEndTime) scheduledEndTime.textContent = formatDateTime(created.endTime);
+                if (scheduledOrganizer) scheduledOrganizer.textContent = created.organizer || '';
+                if (meetLinkInput) meetLinkInput.value = created.meetLink || '';
+                if (joinLink) joinLink.href = created.meetLink || '#';
+
+                meetingForm.reset();
+                if (startInput) startInput.value = formatDateTimeLocal(new Date());
+                if (endInput) endInput.value = formatDateTimeLocal(new Date(Date.now() + 30 * 60000));
+                showSection('meetingScheduled');
+            });
+        }
+
+        function generateMeetingId() {
+            const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let out = '';
+            for (let i = 0; i < 12; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+            return out;
+        }
+
+        function formatDateTime(d) { return new Date(d).toLocaleString(); }
+        function formatDateForCard(d) { return new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }); }
+        function getMeetingDuration(s, e) { return Math.round((new Date(e) - new Date(s)) / 60000); }
+
+        function updateMeetingsList() {
+            if (!meetingsContainer || !noMeetingsMessage) return;
+            meetingsContainer.innerHTML = '';
+            if (!meetings || meetings.length === 0) { noMeetingsMessage.classList.remove('hidden'); return; }
+            noMeetingsMessage.classList.add('hidden');
+            const frag = document.createDocumentFragment();
+            meetings.forEach(meeting => {
+                const card = document.createElement('article');
+                card.className = 'meeting-card bg-white rounded-2xl shadow p-6 flex flex-col justify-between h-full relative';
+                card.setAttribute('tabindex', '0');
+                card.setAttribute('data-meeting-id', meeting.id);
+                card.innerHTML = `
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">${escapeHtml(meeting.title)}</h3>
+                        <p class="text-sm text-gray-600 mb-3">${escapeHtml(meeting.description || '')}</p>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between">
+                        <div class="text-sm text-gray-500">
+                            <div><i class="far fa-calendar-alt mr-2"></i> ${formatDateForCard(meeting.startTime)}</div>
+                            <div class="mt-1"><i class="far fa-user mr-2"></i> Organizer: ${escapeHtml(meeting.organizer)}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded mb-2 inline-block">${getMeetingDuration(meeting.startTime, meeting.endTime)} mins</div>
+                            <div class="flex items-center gap-2 justify-end">
+                                <a href="${meeting.meetLink}" target="_blank" rel="noopener" class="inline-block bg-blue-600 text-white px-3 py-2 rounded-md text-sm hover:bg-blue-700">Join</a>
+                                <button data-action="delete" data-id="${meeting.id}" aria-label="Delete meeting" class="inline-block bg-red-100 text-red-700 px-3 py-2 rounded-md text-sm hover:bg-red-200">Delete</button>
+                            </div>
+                        </div>
+                    </div>`;
+                frag.appendChild(card);
+            });
+            meetingsContainer.appendChild(frag);
+        }
+
+        // delete -> call backend, fallback to local removal
+        document.addEventListener('click', async (e) => {
+            const btn = e.target.closest && e.target.closest('button[data-action="delete"]');
+            if (!btn) return;
+            const id = btn.getAttribute('data-id');
+            if (!id) return;
+            if (!confirm('Delete this meeting?')) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/meetings/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                if (res.ok) {
+                    meetings = meetings.filter(m => m.id !== id);
+                    updateMeetingsList();
+                    showToast('Meeting deleted');
+                } else {
+                    console.warn('delete failed', res.status);
+                    meetings = meetings.filter(m => m.id !== id);
+                    updateMeetingsList();
+                    showToast('Deleted locally (server failed)');
+                }
+            } catch (err) {
+                console.warn('delete error', err);
+                meetings = meetings.filter(m => m.id !== id);
+                updateMeetingsList();
+                showToast('Deleted locally (network error)');
+            }
+        });
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&"'<>]/g, s => ({ '&': '&amp;', '"': '&quot;', "'": '&#39;', '<': '&lt;', '>': '&gt;' })[s]);
+        }
+
+        async function copyLink() {
+            const meetLink = qs('#meetLink');
+            if (!meetLink) return;
+            const text = meetLink.value || '';
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+                else { meetLink.select(); document.execCommand('copy'); }
+                showToast('Meeting link copied to clipboard!');
+            } catch (err) { console.warn('Clipboard failed', err); showToast('Could not copy link'); }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NCC User Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --brand-blue: #1e40af;
+            --brand-green: #059669;
+            --brand-light: #3b82f6;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f3f4f6;
+            min-height: 100vh;
+        }
+
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .table-row {
+            transition: background-color 0.2s ease;
+        }
+
+        .table-row:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--brand-blue) 0%, var(--brand-light) 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .modal {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .modal-content {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border-radius: 16px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-input:focus {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+            border-color: var(--brand-light);
+        }
+
+        .pagination li {
+            display: inline-block;
+            margin: 0 2px;
+        }
+
+        .pagination a {
+            padding: 8px 14px;
+            border-radius: 6px;
+            color: #4b5563;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .pagination a.active {
+            background: linear-gradient(135deg, var(--brand-blue) 0%, var(--brand-light) 100%);
+            color: white;
+        }
+
+        .pagination a:hover:not(.active) {
+            background-color: #e5e7eb;
+        }
+
+        .action-btn {
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Animation for form elements */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* District options styling */
+        .district-options {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .stats-card {
+                padding: 1rem;
+            }
+
+            .table-responsive {
+                overflow-x: auto;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 1rem auto;
+            }
+        }
+
+        /* Custom styles for user management */
+        .role-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .role-admin {
+            background-color: #FEF3C7;
+            color: #92400E;
+        }
+
+        .role-cadet {
+            background-color: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .role-instructor {
+            background-color: #D1FAE5;
+            color: #065F46;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <!-- Header -->
+        <header class="bg-white shadow-sm">
+            <div class="flex justify-between items-center p-4">
+                <div class="flex items-center">
+                    <h2 class="text-xl font-semibold text-gray-800">NCC User Management</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Search users..." id="searchInput"
+                            class="border rounded-full py-2 px-4 pl-10 w-64 focus:outline-none focus:ring-2 focus:ring-blue-200">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                    <button class="btn-primary text-white px-4 py-2 rounded-md flex items-center"
+                        onclick="openCreateUserModal()">
+                        <i class="fas fa-user-plus mr-2"></i> Add User
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="flex-1 overflow-y-auto p-6">
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stats-card p-6 animate-fade-in">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Total Users</p>
+                            <h3 class="text-2xl font-bold mt-1 text-gray-800" id="totalUsers">0</h3>
+                            <p class="text-green-500 text-xs mt-2"><i class="fas fa-arrow-up mr-1"></i> <span
+                                    id="userIncrease">0</span>% increase</p>
+                        </div>
+                        <div class="bg-blue-100 p-3 rounded-full">
+                            <i class="fas fa-users text-blue-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-card p-6 animate-fade-in" style="animation-delay: 0.1s;">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Active Cadets</p>
+                            <h3 class="text-2xl font-bold mt-1 text-gray-800" id="activeCadets">0</h3>
+                            <p class="text-green-500 text-xs mt-2"><i class="fas fa-check-circle mr-1"></i> <span
+                                    id="cadetPercentage">0</span>% of total</p>
+                        </div>
+                        <div class="bg-green-100 p-3 rounded-full">
+                            <i class="fas fa-user-graduate text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-card p-6 animate-fade-in" style="animation-delay: 0.2s;">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Instructors</p>
+                            <h3 class="text-2xl font-bold mt-1 text-gray-800" id="totalInstructors">0</h3>
+                            <p class="text-blue-500 text-xs mt-2"><i class="fas fa-chalkboard-teacher mr-1"></i> <span
+                                    id="instructorPercentage">0</span>% of total</p>
+                        </div>
+                        <div class="bg-amber-100 p-3 rounded-full">
+                            <i class="fas fa-user-tie text-amber-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-card p-6 animate-fade-in" style="animation-delay: 0.3s;">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Districts Covered</p>
+                            <h3 class="text-2xl font-bold mt-1 text-gray-800" id="districtsCovered">0</h3>
+                            <p class="text-blue-500 text-xs mt-2"><i class="fas fa-map-marker-alt mr-1"></i> <span
+                                    id="districtPercentage">0</span>% of Nepal</p>
+                        </div>
+                        <div class="bg-purple-100 p-3 rounded-full">
+                            <i class="fas fa-map text-purple-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Table -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden mb-6">
+                <div class="px-6 py-4 border-b flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-gray-800">Registered Users</h3>
+                    <div class="flex space-x-2">
+                        <select id="roleFilter"
+                            class="bg-white border text-gray-700 px-3 py-2 rounded-md text-sm hover:bg-gray-50">
+                            <option value="">All Roles</option>
+                            <option value="ADMIN">Admin</option>
+                            <option value="CADET">Cadet</option>
+                            <option value="INSTRUCTOR">Instructor</option>
+                        </select>
+                        <select id="districtFilter"
+                            class="bg-white border text-gray-700 px-3 py-2 rounded-md text-sm hover:bg-gray-50">
+                            <option value="">All Districts</option>
+                            <!-- Districts will be populated dynamically -->
+                        </select>
+                        <button class="bg-white border text-gray-700 px-3 py-2 rounded-md text-sm hover:bg-gray-50"
+                            onclick="exportUsers()">
+                            <i class="fas fa-download mr-1"></i> Export
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    User Details
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Contact Info
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Cadet Number
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    District
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Role
+                                </th>
+                                <th scope="col"
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200" id="usersTableBody">
+                            <!-- Users will be populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="bg-white px-6 py-4 flex flex-col md:flex-row justify-between items-center border-t">
+                    <div class="text-sm text-gray-700 mb-4 md:mb-0">
+                        Showing <span class="font-medium" id="currentPageStart">0</span> to <span class="font-medium"
+                            id="currentPageEnd">0</span> of <span class="font-medium" id="totalUsersCount">0</span>
+                        users
+                    </div>
+                    <ul class="pagination" id="pagination">
+                        <li><a href="#" class="disabled" id="prevPage">&laquo;</a></li>
+                        <li><a href="#" class="active">1</a></li>
+                        <li><a href="#" id="nextPage">&raquo;</a></li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create/Edit User Modal -->
+    <!-- Create/Edit User Modal -->
+    <div id="userModal" class="fixed inset-0 bg-gray-900 bg-opacity-60 flex items-center justify-center z-50 hidden">
+        <div class="modal-content bg-white w-full max-w-3xl rounded-xl shadow-2xl overflow-hidden">
+
+            <!-- Header -->
+            <div class="bg-indigo-700 px-6 py-4 flex justify-between items-center">
+                <h3 class="text-xl font-semibold text-white" id="modalTitle">Add New User</h3>
+                <button class="text-white text-2xl font-bold hover:text-gray-200"
+                    onclick="closeModal()">&times;</button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-6 max-h-[75vh] overflow-y-auto">
+                <form id="userForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <input type="hidden" id="userId">
+
+                    <!-- Cadet Number -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Cadet Number *</label>
+                        <input type="text" id="cadetNumber" required
+                            class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- Username -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Full Name *</label>
+                        <input type="text" id="username" required
+                            class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Email Address *</label>
+                        <input type="email" id="email" required
+                            class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- Contact Number -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Contact Number</label>
+                        <input type="tel" id="contactNumber"
+                            class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- Address -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Address</label>
+                        <input type="text" id="address"
+                            class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- District -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">District *</label>
+                        <select id="district" required
+                            class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Select District</option>
+                            <!-- District options will be populated from backend (/api/districts) -->
+                        </select>
+                    </div>
+
+                    <!-- Role -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Role *</label>
+                        <select id="role" required
+                            class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Select Role</option>
+                            <option value="PROVINCE_ADMIN">Province Admin</option>
+                            <option value="SUPER_ADMIN">SUPER Admin</option>
+                            <option value="PROVINCE_MEMBER">Province Member</option>
+                        </select>
+                    </div>
+
+                    <!-- Password -->
+                    <div id="passwordField" class="relative">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Password *</label>
+                        <input type="password" id="password" required
+                            class="form-input w-full px-4 py-3 pr-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <!-- Eye Icon -->
+                        <button type="button" onclick="togglePassword('password', 'passwordEye')"
+                            class="absolute inset-y-0 right-3 flex items-center text-gray-500">
+                            <i id="passwordEye" class="fas fa-eye"></i>
+                        </button>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div id="confirmPasswordField" class="relative">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Confirm Password *</label>
+                        <input type="password" id="confirmPassword" required
+                            class="form-input w-full px-4 py-3 pr-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <!-- Eye Icon -->
+                        <button type="button" onclick="togglePassword('confirmPassword', 'confirmPasswordEye')"
+                            class="absolute inset-y-0 right-3 flex items-center text-gray-500">
+                            <i id="confirmPasswordEye" class="fas fa-eye"></i>
+                        </button>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="bg-gray-50 px-6 py-4 flex justify-end space-x-3">
+                        <button class="bg-gray-200 text-gray-800 px-6 py-2 rounded-lg hover:bg-gray-300 transition"
+                            onclick="closeModal()">
+                            Cancel
+                        </button>
+                        <button
+                            class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg shadow-sm transition"
+                            onclick="saveUser()">
+                            Save User
+                        </button>
+                    </div>
+            </div>
+        </div>
+
+        <!-- View User Modal -->
+        <div id="viewUserModal"
+            class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50 hidden">
+            <div class="modal-content bg-white w-full max-w-2xl rounded-xl overflow-hidden">
+                <div class="bg-blue-600 px-6 py-4 flex justify-between items-center">
+                    <h3 class="text-xl font-semibold text-white">User Details</h3>
+                    <button class="text-white text-xl" onclick="closeViewModal()">&times;</button>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-500">Cadet Number</h4>
+                            <p class="text-lg font-semibold" id="viewCadetNumber">-</p>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-500">Username</h4>
+                            <p class="text-lg font-semibold" id="viewUsername">-</p>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-500">Email</h4>
+                            <p class="text-lg font-semibold" id="viewEmail">-</p>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-500">Contact Number</h4>
+                            <p class="text-lg font-semibold" id="viewContact">-</p>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-500">District</h4>
+                            <p class="text-lg font-semibold" id="viewDistrict">-</p>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-500">Role</h4>
+                            <p class="text-lg font-semibold" id="viewRole">-</p>
+                        </div>
+                        <div class="md:col-span-2">
+                            <h4 class="text-sm font-medium text-gray-500">Address</h4>
+                            <p class="text-lg font-semibold" id="viewAddress">-</p>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-500">Joined Date</h4>
+                            <p class="text-lg font-semibold" id="viewCreatedAt">-</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-6 py-4 flex justify-end">
+                    <button class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                        onclick="closeViewModal()">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const API_BASE = "http://localhost:8081/api/users";
+            const DISTRICTS_API = "http://localhost:8081/api/districts";
+
+            // Global variables
+            let currentPage = 1;
+            const usersPerPage = 5;
+            let allUsers = [];
+            let filteredUsers = [];
+            let allDistricts = []; // loaded from backend
+
+            // DOM Content Loaded
+            document.addEventListener('DOMContentLoaded', function () {
+                fetchDistricts();
+                fetchUsers();
+                setupEventListeners();
+            });
+            function togglePassword(inputId, eyeId) {
+                const input = document.getElementById(inputId);
+                const eye = document.getElementById(eyeId);
+
+                if (input.type === "password") {
+                    input.type = "text";
+                    eye.classList.remove("fa-eye");
+                    eye.classList.add("fa-eye-slash");
+                } else {
+                    input.type = "password";
+                    eye.classList.remove("fa-eye-slash");
+                    eye.classList.add("fa-eye");
+                }
+            }
+
+            // Set up event listeners
+            function setupEventListeners() {
+                document.getElementById('searchInput').addEventListener('input', filterUsers);
+                document.getElementById('roleFilter').addEventListener('change', filterUsers);
+                document.getElementById('districtFilter').addEventListener('change', filterUsers);
+                document.getElementById('prevPage').addEventListener('click', function (e) {
+                    e.preventDefault();
+                    if (currentPage > 1) {
+                        currentPage--;
+                        renderUsers();
+                    }
+                });
+                document.getElementById('nextPage').addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
+                    if (currentPage < totalPages) {
+                        currentPage++;
+                        renderUsers();
+                    }
+                });
+            }
+
+            // Fetch users from backend API (backend returns paginated Page<UserDto>)
+            async function fetchUsers() {
+                try {
+                    const response = await fetch(API_BASE);
+                    if (!response.ok) throw new Error("Failed to fetch users");
+                    const data = await response.json();
+
+                    // backend returns Page<UserDto> with `content` array; accept plain array too
+                    const usersArray = Array.isArray(data) ? data : (data.content || []);
+
+                    allUsers = usersArray;
+                    filteredUsers = [...allUsers];
+                    updateStats();
+                    renderUsers();
+                    populateDistrictFilter();
+                } catch (error) {
+                    console.error("Error fetching users:", error);
+                    alert("Failed to load users. Please try again later.");
+                }
+            }
+
+            // Update statistics
+            function updateStats() {
+                const totalUsers = allUsers.length;
+                const activeCadets = allUsers.filter(user => user.role === 'CADET').length;
+                const totalInstructors = allUsers.filter(user => user.role === 'INSTRUCTOR').length;
+
+                // Get unique districts
+                const districts = [...new Set(allUsers.map(user => user.district))];
+                const districtsCovered = districts.length;
+
+                // Update DOM elements
+                document.getElementById('totalUsers').textContent = totalUsers;
+                document.getElementById('activeCadets').textContent = activeCadets;
+                document.getElementById('totalInstructors').textContent = totalInstructors;
+                document.getElementById('districtsCovered').textContent = districtsCovered;
+
+                // Calculate percentages
+                const userIncrease = totalUsers > 0 ? Math.round((totalUsers / 100) * 15) : 0;
+                const cadetPercentage = totalUsers > 0 ? Math.round((activeCadets / totalUsers) * 100) : 0;
+                const instructorPercentage = totalUsers > 0 ? Math.round((totalInstructors / totalUsers) * 100) : 0;
+                const districtPercentage = Math.round((districtsCovered / 77) * 100); // 77 districts in Nepal
+
+                document.getElementById('userIncrease').textContent = userIncrease;
+                document.getElementById('cadetPercentage').textContent = cadetPercentage;
+                document.getElementById('instructorPercentage').textContent = instructorPercentage;
+                document.getElementById('districtPercentage').textContent = districtPercentage;
+            }
+
+            // Filter users based on search and filters
+            function filterUsers() {
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+                const roleFilter = document.getElementById('roleFilter').value;
+                const districtFilter = document.getElementById('districtFilter').value; // could be id or name
+
+                filteredUsers = allUsers.filter(user => {
+                    const cadet = (user.cadetNumber || '').toLowerCase();
+                    const username = (user.username || '').toLowerCase();
+                    const email = (user.email || '').toLowerCase();
+                    const contact = (user.contactNumber || '').toLowerCase();
+
+                    const matchesSearch = cadet.includes(searchTerm) || username.includes(searchTerm) || email.includes(searchTerm) || contact.includes(searchTerm);
+
+                    const matchesRole = roleFilter ? String(user.role) === roleFilter : true;
+
+                    // districtFilter may be an id (string) or name
+                    let matchesDistrict = true;
+                    if (districtFilter) {
+                        const df = districtFilter;
+                        const userDistrictId = user.district && user.district.id ? String(user.district.id) : (user.districtId ? String(user.districtId) : null);
+                        const userDistrictName = user.district && user.district.name ? String(user.district.name) : (user.district ? String(user.district) : null);
+                        matchesDistrict = (userDistrictId && userDistrictId === df) || (userDistrictName && userDistrictName === df);
+                    }
+
+                    return matchesSearch && matchesRole && matchesDistrict;
+                });
+                currentPage = 1;
+                renderUsers();
+            }
+
+            // Populate district filter dropdown
+            function populateDistrictFilter() {
+                const districtFilter = document.getElementById('districtFilter');
+
+                // Build unified district objects: prefer allDistricts (objects with id,name)
+                let districtObjs = [];
+                if (allDistricts.length > 0) {
+                    districtObjs = allDistricts.map(d => ({ id: d.id, name: d.name }));
+                } else {
+                    // derive unique district names from users
+                    const names = [...new Set(allUsers.map(user => (user.district && user.district.name) || user.district || user.districtId || ''))].filter(n => n);
+                    districtObjs = names.map(n => ({ id: null, name: n }));
+                }
+
+                // Clear existing options except the first one
+                while (districtFilter.options.length > 1) {
+                    districtFilter.remove(1);
+                }
+
+                // Add district options (option value = id when available, fallback to name)
+                districtObjs.forEach(d => {
+                    const option = document.createElement('option');
+                    option.value = d.id != null ? String(d.id) : d.name;
+                    option.textContent = d.name;
+                    districtFilter.appendChild(option);
+                });
+
+                // Also populate the modal district select
+                populateDistrictSelect(districtObjs);
+            }
+
+            // Populate the district select inside the modal
+            function populateDistrictSelect(districts) {
+                const districtSelect = document.getElementById('district');
+                // Clear existing options except first
+                while (districtSelect.options.length > 1) {
+                    districtSelect.remove(1);
+                }
+
+                districts.forEach(d => {
+                    const option = document.createElement('option');
+                    option.value = d.id != null ? String(d.id) : d.name;
+                    option.textContent = d.name;
+                    districtSelect.appendChild(option);
+                });
+            }
+
+            // Fetch districts from backend
+            async function fetchDistricts() {
+                try {
+                    const resp = await fetch(DISTRICTS_API);
+                    if (!resp.ok) throw new Error('Failed to fetch districts');
+                    const data = await resp.json();
+                    // Expecting array of objects like { id, name }
+                    allDistricts = Array.isArray(data) ? data : [];
+                    // If users already loaded, repopulate filters
+                    populateDistrictFilter();
+                } catch (err) {
+                    console.error('Error fetching districts:', err);
+                    // Fallback: populate from users when available
+                    if (allUsers.length > 0) populateDistrictFilter();
+                }
+            }
+
+            // Render users in the table
+            function renderUsers() {
+                const tableBody = document.getElementById('usersTableBody');
+                tableBody.innerHTML = '';
+
+                const startIndex = (currentPage - 1) * usersPerPage;
+                const endIndex = Math.min(startIndex + usersPerPage, filteredUsers.length);
+                const usersToRender = filteredUsers.slice(startIndex, endIndex);
+
+                if (usersToRender.length === 0) {
+                    tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+                            No users found matching your criteria.
+                        </td>
+                    </tr>
+                `;
+                } else {
+                    usersToRender.forEach(user => {
+                        const row = document.createElement('tr');
+                        row.className = 'table-row';
+
+                        // Determine role badge class (keep existing mapping where possible)
+                        let roleClass = '';
+                        if (user.role === 'ADMIN') roleClass = 'role-admin';
+                        else if (user.role === 'CADET') roleClass = 'role-cadet';
+                        else if (user.role === 'INSTRUCTOR') roleClass = 'role-instructor';
+
+                        const districtDisplay = (user.district && (user.district.name || user.district)) || (user.districtId ? String(user.districtId) : '') || '';
+
+                        row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="font-medium text-gray-900">${user.username}</div>
+                            <div class="text-sm text-gray-500">${user.email}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">${user.contactNumber || 'N/A'}</div>
+                            <div class="text-sm text-gray-500">${user.address || 'N/A'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            ${user.cadetNumber}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            ${districtDisplay}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="role-badge ${roleClass}">${user.role}</span>
+                        </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button class="text-blue-600 hover:text-blue-900 action-btn mr-2" onclick="viewUser(${user.id})">
+                            <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="text-green-600 hover:text-green-900 action-btn mr-2" onclick="editUser(${user.id})">
+                            <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="text-red-600 hover:text-red-900 action-btn" onclick="deleteUser(${user.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                    `;
+
+                        tableBody.appendChild(row);
+                    });
+                }
+
+                // Update pagination info
+                document.getElementById('currentPageStart').textContent = filteredUsers.length > 0 ? startIndex + 1 : 0;
+                document.getElementById('currentPageEnd').textContent = endIndex;
+                document.getElementById('totalUsersCount').textContent = filteredUsers.length;
+
+                renderPagination();
+            }
+
+            // Render pagination controls
+            function renderPagination() {
+                const pagination = document.getElementById('pagination');
+                const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
+
+                // Clear existing pagination except prev and next buttons
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                pagination.innerHTML = '';
+                pagination.appendChild(prevPage);
+
+                // Add page numbers
+                for (let i = 1; i <= totalPages; i++) {
+                    const li = document.createElement('li');
+                    const a = document.createElement('a');
+                    a.href = '#';
+                    a.textContent = i;
+                    if (i === currentPage) {
+                        a.className = 'active';
+                    }
+                    a.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        currentPage = i;
+                        renderUsers();
+                    });
+                    li.appendChild(a);
+                    pagination.appendChild(li);
+                }
+
+                pagination.appendChild(nextPage);
+
+                // Enable/disable prev and next buttons
+                prevPage.classList.toggle('disabled', currentPage === 1);
+                nextPage.classList.toggle('disabled', currentPage === totalPages || totalPages === 0);
+            }
+
+            // Open create user modal
+            function openCreateUserModal() {
+                document.getElementById('modalTitle').textContent = 'Add New User';
+                document.getElementById('userForm').reset();
+                document.getElementById('userId').value = '';
+                document.getElementById('passwordField').style.display = 'block';
+                document.getElementById('confirmPasswordField').style.display = 'block';
+                document.getElementById('password').setAttribute('required', '');
+                document.getElementById('confirmPassword').setAttribute('required', '');
+                document.getElementById('userModal').classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            // View user details
+            async function viewUser(id) {
+                try {
+                    const response = await fetch(`${API_BASE}/${id}`);
+                    if (!response.ok) throw new Error("Failed to fetch user");
+                    const user = await response.json();
+
+                    document.getElementById("viewCadetNumber").textContent = user.cadetNumber;
+                    document.getElementById("viewUsername").textContent = user.username;
+                    document.getElementById("viewEmail").textContent = user.email;
+                    document.getElementById("viewContact").textContent = user.contactNumber || "-";
+                    const viewDistrict = (user.district && (user.district.name || user.district)) || (user.districtId ? String(user.districtId) : '-');
+                    document.getElementById("viewDistrict").textContent = viewDistrict;
+                    document.getElementById("viewRole").textContent = user.role;
+                    document.getElementById("viewAddress").textContent = user.address || "-";
+                    document.getElementById("viewCreatedAt").textContent = user.createdAt || "-";
+
+                    document.getElementById("viewUserModal").classList.remove("hidden");
+                } catch (error) {
+                    console.error("Error viewing user:", error);
+                    alert("Failed to load user details.");
+                }
+            }
+
+            // Edit user
+            function editUser(userId) {
+                const user = allUsers.find(u => u.id === userId);
+                if (!user) return;
+
+                document.getElementById('modalTitle').textContent = 'Edit User';
+                document.getElementById('userId').value = user.id;
+
+                // prefer camelCase, fallback to snake_case
+                document.getElementById('cadetNumber').value = user.cadetNumber || user.cadet_number || '';
+                document.getElementById('username').value = user.username || user.name || '';
+                document.getElementById('email').value = user.email || '';
+                document.getElementById('contactNumber').value = user.contactNumber || user.contact_number || '';
+                document.getElementById('address').value = user.address || '';
+
+                // set district select: prefer district.id, then districtId, then district name
+                const districtSelect = document.getElementById('district');
+                const userDistrictId = user.district && user.district.id ? String(user.district.id)
+                    : (user.districtId ? String(user.districtId) : null);
+                const userDistrictName = user.district && (user.district.name || user.district) ? String(user.district.name || user.district) : null;
+                if (userDistrictId) districtSelect.value = userDistrictId;
+                else if (userDistrictName) districtSelect.value = userDistrictName;
+
+                document.getElementById('role').value = user.role || user.userRole || '';
+
+                // Hide password fields for editing (optional)
+                document.getElementById('passwordField').style.display = 'none';
+                document.getElementById('confirmPasswordField').style.display = 'none';
+                document.getElementById('password').removeAttribute('required');
+                document.getElementById('confirmPassword').removeAttribute('required');
+
+                document.getElementById('userModal').classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            //Save user (create or update)
+            async function saveUser() {
+                const form = document.getElementById('userForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                const userId = document.getElementById('userId').value;
+                const password = document.getElementById('password').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                const isNewUser = !userId;
+
+                if (isNewUser && password !== confirmPassword) {
+                    alert('Passwords do not match!');
+                    return;
+                }
+
+                const selectedDistrictValue = document.getElementById('district').value;
+                // determine numeric districtId when possible
+                const districtId = selectedDistrictValue && !isNaN(Number(selectedDistrictValue)) ? Number(selectedDistrictValue) : null;
+
+                const userData = {
+                    id: userId || null,
+                    cadetNumber: document.getElementById('cadetNumber').value,
+                    username: document.getElementById('username').value,
+                    email: document.getElementById('email').value,
+                    contactNumber: document.getElementById('contactNumber').value,
+                    address: document.getElementById('address').value,
+                    districtId: districtId,
+                    role: document.getElementById('role').value
+                };
+
+                if (isNewUser) userData.password = password;
+
+                try {
+                    const method = isNewUser ? 'POST' : 'PUT';
+                    const url = isNewUser ? API_BASE : `${API_BASE}/${userData.id}`;
+
+                    const response = await fetch(url, {
+                        method,
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(userData)
+                    });
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(errorText || 'Failed to save user');
+                    }
+
+                    await fetchUsers(); // Refresh list
+
+                    closeModal();
+                    alert(`User ${isNewUser ? 'created' : 'updated'} successfully!`);
+                } catch (error) {
+                    console.error('Error saving user:', error);
+                    alert(`Failed to save user: ${error.message}`);
+                }
+            }
+
+
+            // Delete user
+            async function deleteUser(userId) {
+                if (!confirm('Are you sure you want to delete this user?')) return;
+
+                try {
+                    const response = await fetch(`${API_BASE}/${userId}`, { method: "DELETE" });
+                    if (!response.ok) throw new Error("Failed to delete user");
+
+                    await fetchUsers(); // Refresh list
+
+                    alert('User deleted successfully!');
+                } catch (error) {
+                    console.error('Error deleting user:', error);
+                    alert('Failed to delete user. Please try again later.');
+                }
+            }
+            // Export users directly to Excel with all table fields
+            // Export users directly to Excel with all table fields
+            function exportUsers() {
+                if (!filteredUsers || filteredUsers.length === 0) {
+                    alert('No users to export.');
+                    return;
+                }
+
+                // Map users to include all table columns
+                const data = filteredUsers.map(user => ({
+                    "id": user.id || '',
+                    "cadet_number": user.cadetNumber || '',
+                    "username": user.username || '',
+                    "email": user.email || '',
+                    "contact_number": user.contactNumber || '',
+                    "address": user.address || '',
+                    "district": (user.district && (user.district.name || user.district)) || (user.districtId ? String(user.districtId) : ''),
+                    "role": user.role || '',
+                    "created_at": user.createdAt || ''
+                }));
+
+                // Excel export using SheetJS
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.json_to_sheet(data);
+                XLSX.utils.book_append_sheet(wb, ws, "Users");
+                XLSX.writeFile(wb, "users_export.xlsx");
+            }
+            // Close modals
+            function closeModal() {
+                document.getElementById('userModal').classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+
+            function closeViewModal() {
+                document.getElementById('viewUserModal').classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+
+            // Close modal when clicking outside
+            document.getElementById('userModal').addEventListener('click', function (e) {
+                if (e.target === document.getElementById('userModal')) {
+                    closeModal();
+                }
+            });
+
+            document.getElementById('viewUserModal').addEventListener('click', function (e) {
+                if (e.target === document.getElementById('viewUserModal')) {
+                    closeViewModal();
+                }
+            });
+
+            // Close modal with Escape key
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeModal();
+                    closeViewModal();
+                }
+            });
+        </script>
+</body>
+
+</html>

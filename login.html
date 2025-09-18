@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NCCAA Lumbini Login</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+  <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+    <img src="assets/image/hero.png" alt="NCCAA Lumbini Logo" class="mx-auto w-24 h-24 mb-4 rounded-full">
+    <h2 class="text-2xl font-bold text-center text-green-600 mb-6">NCCAA Lumbini CDMS</h2>
+
+    <!-- LOGIN FORM -->
+    <form id="login-form" class="space-y-4">
+      <div class="flex flex-col">
+        <label for="username" class="mb-2 text-gray-700">Username or Email:</label>
+        <input type="text" id="li_username" name="username"
+          class="border border-gray-300 p-2 rounded focus:outline-none focus:border-green-500">
+        <div id="li_username_error" class="text-red-500 text-sm mt-1"></div>
+      </div>
+
+      <div class="flex flex-col relative">
+        <label for="password" class="mb-2 text-gray-700">Password:</label>
+        <input type="password" id="li_password" name="password"
+          class="border border-gray-300 p-2 rounded focus:outline-none focus:border-green-500">
+        <span id="password-toggle" class="absolute top-9 right-3 cursor-pointer text-gray-500">
+          <i class="fa fa-eye"></i>
+        </span>
+        <div id="li_password_error" class="text-red-500 text-sm mt-1"></div>
+      </div>
+
+      <div id="li_msg" class="text-red-500 text-sm"></div>
+
+      <div class="flex justify-center">
+        <button type="submit"
+          class="bg-green-600 text-white py-2 px-6 rounded hover:bg-green-700 transition">Login</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const API_BASE_URL = 'http://localhost:8081';
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const loginForm = document.getElementById('login-form');
+      const usernameInput = document.getElementById('li_username');
+      const passwordInput = document.getElementById('li_password');
+      const togglePassword = document.getElementById('password-toggle');
+      const alertBox = document.getElementById('li_msg');
+
+      // Toggle password visibility (guard if element missing)
+      if (togglePassword) {
+        togglePassword.addEventListener('click', function () {
+          if (!passwordInput) return;
+          const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+          passwordInput.setAttribute('type', type);
+
+          // Toggle eye icon
+          const eyeIcon = this.querySelector('i');
+          if (eyeIcon) {
+            eyeIcon.classList.toggle('fa-eye');
+            eyeIcon.classList.toggle('fa-eye-slash');
+          }
+        });
+      } else {
+        console.error('toggle-password element not found');
+      }
+
+      // Handle form submission (guard if loginForm missing)
+      if (loginForm) {
+        loginForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+
+          const username = (usernameInput && usernameInput.value) ? usernameInput.value.trim() : '';
+          const password = passwordInput && passwordInput.value ? passwordInput.value : '';
+
+          // Clear previous alerts
+          if (alertBox) {
+            alertBox.textContent = '';
+          }
+
+          // Simple validation
+          if (!username || !password) {
+            showAlert('Please enter both username and password', 'error');
+            return;
+          }
+
+          // Simulate authentication (replace with actual API call)
+          simulateLogin(username, password);
+        });
+      }
+
+      // Function to show alert messages
+      function showAlert(message, type) {
+        if (alertBox) {
+          alertBox.textContent = message;
+          alertBox.classList.add(type === 'error' ? 'alert-error' : 'alert-success');
+          alertBox.style.display = 'block';
+
+          // Auto hide after 5 seconds
+          setTimeout(() => {
+            alertBox.style.display = 'none';
+          }, 5000);
+        } else {
+          // fallback to console
+          console[type === 'error' ? 'error' : 'log'](message);
+        }
+      }
+
+      // Simulate login (replace with actual API call)
+      async function simulateLogin(username, password) {
+        // Show loading state
+        const loginBtn = loginForm.querySelector('button[type="submit"]');
+        const originalText = loginBtn.textContent;
+        loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+        loginBtn.disabled = true;
+
+        try {
+          const resp = await fetch(`${API_BASE_URL}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+          });
+
+          // Try to parse JSON body if present
+          let data = null;
+          try {
+            data = await resp.json();
+          } catch (parseErr) {
+            // ignore parse errors
+            data = null;
+          }
+
+          if (!resp.ok) {
+            // If backend sent a message use it, otherwise generic
+            const msg = data && data.message ? data.message : 'Authentication failed. Please check your credentials.';
+            showAlert(msg, 'error');
+            loginBtn.textContent = originalText;
+            loginBtn.disabled = false;
+            return;
+          }
+
+          // Successful HTTP status
+          if (data && data.success) {
+            // Pass username as URL parameter to the redirect page (no localStorage)
+            showAlert('Login successful! Redirecting...', 'success');
+            setTimeout(() => {
+              let redirectUrl = data.redirectUrl || '/adminDash/dashboard.html';
+              // Always add ?username=... to the redirect URL
+              if (redirectUrl.indexOf('?') === -1) {
+                redirectUrl += `?username=${encodeURIComponent(username)}`;
+              } else {
+                redirectUrl += `&username=${encodeURIComponent(username)}`;
+              }
+              window.location.href = redirectUrl;
+            }, 1200);
+          } else {
+            const msg = data && data.message ? data.message : 'Invalid username or password';
+            showAlert(msg, 'error');
+            loginBtn.textContent = originalText;
+            loginBtn.disabled = false;
+          }
+        } catch (err) {
+          console.error('Login request failed', err);
+          showAlert('An error occurred during authentication. Please try again.', 'error');
+          const loginBtn2 = loginForm.querySelector('.btn-login');
+          loginBtn2.textContent = originalText;
+          loginBtn2.disabled = false;
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>
